@@ -17,6 +17,7 @@ const load = (rel) => import(pathToFileURL(path.join(root, rel)).href);
 const routing = await load('playbook/routing.mjs');
 const { agents } = await load('playbook/roster.mjs');
 const { budgets, policy } = await load('playbook/spend.mjs');
+const { prices } = await load('playbook/prices.mjs');
 // The event log is shared: set PLAYBOOK_EVENTS to a path every outcome owner's Mission Control can reach.
 export const EVENTS = process.env.PLAYBOOK_EVENTS || path.join(root, 'telemetry/events.jsonl');
 const LEADERBOARD = path.join(root, 'bakeoff/results/latest.json');
@@ -130,6 +131,21 @@ export function allocate({ seat, tier = 'low', budgetLeftUsd, tasks = 1, board =
   };
 }
 
+// ---------- cost: reported, estimated, or unknown ----------
+// Estimated cost from token counts and the price table. Null when tokens or a price are missing: no figure is guessed.
+export function estimateCost({ runtime, model, tokensIn, tokensOut }, table = prices) {
+  const price = table.models[`${runtime}:${model}`];
+  if (!price || !finite(tokensIn) || !finite(tokensOut)) return null;
+  return +((tokensIn * price.inPerMTok + tokensOut * price.outPerMTok) / 1e6).toFixed(6);
+}
+
+// The cost of one run: what the runtime reported, else an estimate, else unknown.
+export function costOf(e, table = prices) {
+  if (finite(e.costUsd)) return { usd: e.costUsd, source: 'reported' };
+  const est = estimateCost(e, table);
+  return est === null ? { usd: null, source: 'unknown' } : { usd: est, source: 'estimated' };
+}
+
 // ---------- events ----------
 // One log, several kinds. Missing or null means unknown; 0 means measured as zero.
 const KINDS = {
@@ -190,6 +206,13 @@ export function readEvents(file = EVENTS) {
 }
 
 const round = (x) => +x.toFixed(6);
+// Model spend split by where each figure came from. totalUsd is reported plus estimated; unknownRuns are neither.
+function modelCost(runs) {
+  const costs = runs.map((r) => costOf(r));
+  const sum = (src) => round(costs.filter((c) => c.source === src).reduce((a, c) => a + c.usd, 0));
+  const reportedUsd = sum('reported'), estimatedUsd = sum('estimated');
+  return { reportedUsd, estimatedUsd, totalUsd: round(reportedUsd + estimatedUsd), unknownRuns: costs.filter((c) => c.source === 'unknown').length };
+}
 function bucket(events) {
   const runs = events.filter((e) => e.kind === 'run');
   const infra = events.filter((e) => e.kind === 'infra');
@@ -199,7 +222,7 @@ function bucket(events) {
     runs: runs.length,
     passes: runs.filter((r) => r.result === 'pass').length,
     infraErrors: runs.filter((r) => r.result === 'error').length,
-    model: { knownUsd: round(runs.reduce((a, r) => a + (finite(r.costUsd) ? r.costUsd : 0), 0)), unknownRuns: runs.filter((r) => !finite(r.costUsd)).length },
+    model: modelCost(runs),
     infra: { knownUsd: round(infra.reduce((a, r) => a + (finite(r.infraUsd) ? r.infraUsd : 0), 0)), unknownItems: infra.filter((r) => !finite(r.infraUsd)).length, minutes: round(infra.reduce((a, r) => a + (finite(r.minutes) ? r.minutes : 0), 0)) },
     people: { waitH: +waitH.toFixed(2), openGates: gates.filter((g) => !g.decidedAt).length },
   };
@@ -208,9 +231,9 @@ function bucket(events) {
 // What is left of the outcome's model budget. When any run's cost is unknown, the true figure is lower,
 // so upperBound is true.
 export function budgetLeft(outcome, { file = EVENTS, perOutcomeUsd = budgets.perOutcomeUsd } = {}) {
-  if (!finite(perOutcomeUsd)) return { leftUsd: null, upperBound: false };
+  if (!finite(perOutcomeUsd)) return { leftUsd: null, upperBound: false, estimated: false };
   const b = bucket(readEvents(file).events.filter((e) => e.outcome === outcome));
-  return { leftUsd: round(perOutcomeUsd - b.model.knownUsd), upperBound: b.model.unknownRuns > 0 };
+  return { leftUsd: round(perOutcomeUsd - b.model.totalUsd), upperBound: b.model.unknownRuns > 0, estimated: b.model.estimatedUsd > 0 };
 }
 
 // The data Command Center shows: model spend, infrastructure and people's time, kept apart. Unknown is never zero.
@@ -224,6 +247,7 @@ export function report({ outcome = null, file = EVENTS } = {}) {
   };
   return {
     budget: { perOutcomeUsd: budgets.perOutcomeUsd, covers: 'model tokens only', owner: budgets.owner },
+    prices: prices.version,
     badLines,
     byOutcome: group((e) => e.outcome).map((o) => ({ ...o, modelBudgetLeft: budgetLeft(o.key, { file }) })),
     bySeatModel: group((e) => (e.kind === 'run' ? `${e.seat} · ${e.runtime}:${e.model}` : null)),
@@ -240,7 +264,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (!outcome && given === null) { console.error('Give --outcome <id> to compute the budget left from the event log, or --budget-left <usd>.'); process.exit(1); }
     const left = outcome ? budgetLeft(outcome) : { leftUsd: num(given), upperBound: false };
     const a = allocate({ seat: arg('seat'), tier: arg('tier', 'low'), budgetLeftUsd: left.leftUsd, tasks: num(arg('tasks', '1')) });
-    if (left.upperBound) a.flags = [...(a.flags || []), 'Budget left is an upper bound: some runs on this outcome reported no cost.'];
+    if (left.upperBound) a.flags = [...(a.flags || []), 'Budget left is an upper bound: some runs on this outcome have no reported or estimated cost.'];
+    if (left.estimated) a.flags = [...(a.flags || []), 'Budget left includes estimated cost from token counts.'];
     console.log(JSON.stringify(a, null, 2));
   } else if (cmd === 'record') {
     try { console.log(JSON.stringify(record(JSON.parse(rest[0])))); } catch (e) { console.error(e.message); process.exit(1); }

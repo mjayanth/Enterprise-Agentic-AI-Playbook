@@ -149,7 +149,7 @@ test('an unreadable reply fails closed to NEEDS_HUMAN', () => {
 });
 
 // ---------- the bake-off ----------
-import { wilsonLower } from '../bakeoff/run.mjs';
+import { wilsonLower, parseUsage } from '../bakeoff/run.mjs';
 // n tasks x r runs for one model, passing the first `pass` runs of every task.
 const recs = (model, tasks, runs, pass, costUsd) => {
   const out = [];
@@ -212,7 +212,7 @@ test('real model calls are refused without --live and PLAYBOOK_ALLOW_SPEND', () 
 });
 
 // ---------- spend: allocation and events ----------
-import { allocate, validateEvent, record, report, readEvents, budgetLeft, passAtK } from '../tools/spend.mjs';
+import { allocate, validateEvent, record, report, readEvents, budgetLeft, passAtK, estimateCost, costOf } from '../tools/spend.mjs';
 import { policy } from '../playbook/spend.mjs';
 
 // A leaderboard row as the bake-off writes it: 10 tasks, `runs` runs each, `pass` of them passing.
@@ -309,10 +309,10 @@ test('events are validated, deduplicated, and unknown cost stays unknown; budget
   const o = r.byOutcome[0];
   assert.strictEqual(r.badLines, 1);
   assert.strictEqual(o.runs, 2);
-  assert.deepStrictEqual(o.model, { knownUsd: 0.01, unknownRuns: 1 });
+  assert.deepStrictEqual(o.model, { reportedUsd: 0.01, estimatedUsd: 0, totalUsd: 0.01, unknownRuns: 1 });
   assert.deepStrictEqual(o.infra, { knownUsd: 0, unknownItems: 1, minutes: 30 });
   assert.strictEqual(o.people.waitH, 2.5);
-  assert.deepStrictEqual(budgetLeft('JAY-5', { file }), { leftUsd: 4.99, upperBound: true });
+  assert.deepStrictEqual(budgetLeft('JAY-5', { file }), { leftUsd: 4.99, upperBound: true, estimated: false });
   assert.ok(readEvents(file).events.every((e) => e.playbookVersion));
   assert.throws(() => record({ ...base, result: 'maybe' }, file));
   assert.throws(() => record({ ...base, result: 'pass', costUsd: -1 }, file));
@@ -485,4 +485,48 @@ test('the collision check finds same-file and import collisions from the code it
   assert.deepStrictEqual(same.map((c) => c.kind), ['same-file']);
   const none = collisions(buildGraph(root), [{ id: 'A', files: ['plugin/scripts/judge.mjs'] }, { id: 'B', files: ['bakeoff/tasks.mjs'] }]).collisions;
   assert.deepStrictEqual(none, []);
+});
+
+// ---------- cost estimates (spend control B1) ----------
+import { prices } from '../playbook/prices.mjs';
+test('cost is reported, else estimated from tokens and the price table, else unknown', () => {
+  const p = prices.models['claude:sonnet'];
+  assert.strictEqual(estimateCost({ runtime: 'claude', model: 'sonnet', tokensIn: 1e6, tokensOut: 1e5 }), +(p.inPerMTok + p.outPerMTok / 10).toFixed(6));
+  assert.strictEqual(estimateCost({ runtime: 'codex', model: 'default', tokensIn: 1000, tokensOut: 100 }), null, 'no price means no guess');
+  assert.strictEqual(estimateCost({ runtime: 'claude', model: 'sonnet', tokensIn: null, tokensOut: 100 }), null, 'no tokens means no guess');
+  assert.deepStrictEqual(costOf({ runtime: 'claude', model: 'sonnet', costUsd: 0.3, tokensIn: 1, tokensOut: 1 }), { usd: 0.3, source: 'reported' });
+  assert.strictEqual(costOf({ runtime: 'claude', model: 'haiku', tokensIn: 20000, tokensOut: 2000 }).source, 'estimated');
+  assert.strictEqual(costOf({ runtime: 'gemini', model: 'default', tokensIn: 20000, tokensOut: 2000 }).source, 'unknown');
+  const fake = { models: { 'codex:default': { inPerMTok: 1, outPerMTok: 2 } } };
+  assert.strictEqual(estimateCost({ runtime: 'codex', model: 'default', tokensIn: 1e6, tokensOut: 1e6 }, fake), 3);
+});
+
+test('the report and the budget keep reported, estimated and unknown apart', () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ev-')), 'events.jsonl');
+  const base = { outcome: 'E-1', lane: 'l1', seat: 'implementer', durationMs: 1000, result: 'pass' };
+  record({ ...base, runtime: 'claude', model: 'sonnet', costUsd: 0.5 }, file);
+  record({ ...base, runtime: 'claude', model: 'haiku', tokensIn: 100000, tokensOut: 10000 }, file);
+  record({ ...base, runtime: 'gemini', model: 'default', tokensIn: 1000, tokensOut: 100 }, file);
+  const m = report({ file }).byOutcome[0].model;
+  const haiku = estimateCost({ runtime: 'claude', model: 'haiku', tokensIn: 100000, tokensOut: 10000 });
+  assert.deepStrictEqual(m, { reportedUsd: 0.5, estimatedUsd: haiku, totalUsd: +(0.5 + haiku).toFixed(6), unknownRuns: 1 });
+  const left = budgetLeft('E-1', { file });
+  assert.strictEqual(left.estimated, true);
+  assert.strictEqual(left.upperBound, true);
+});
+
+test('the bake-off ranks a model on estimated cost and says so', () => {
+  const rs = [];
+  for (let t = 0; t < 10; t++) for (let i = 0; i < 4; i++) rs.push({ model: 'claude:haiku', task: `t${t}`, run: i, pass: true, costUsd: null, tokensIn: 40000, tokensOut: 4000, ms: 5 });
+  const s = score(rs, { bar: 0.9, minTasks: 10 });
+  assert.strictEqual(s.winner, 'claude:haiku');
+  assert.strictEqual(s.rows[0].costSource, 'estimated');
+  assert.ok(s.rows[0].costPerPass > 0);
+});
+
+test('token counts are read from each CLI\'s machine-readable output', () => {
+  assert.deepStrictEqual(parseUsage('claude', JSON.stringify({ usage: { input_tokens: 10, cache_read_input_tokens: 5, output_tokens: 3 } })), { tokensIn: 15, tokensOut: 3 });
+  assert.deepStrictEqual(parseUsage('codex', '{"type":"x"}\n{"type":"turn.completed","usage":{"input_tokens":120,"output_tokens":30}}\n'), { tokensIn: 120, tokensOut: 30 });
+  assert.deepStrictEqual(parseUsage('gemini', JSON.stringify({ stats: { models: { m: { tokens: { prompt: 50, candidates: 7 } } } } })), { tokensIn: 50, tokensOut: 7 });
+  assert.deepStrictEqual(parseUsage('codex', 'not json'), { tokensIn: null, tokensOut: null });
 });

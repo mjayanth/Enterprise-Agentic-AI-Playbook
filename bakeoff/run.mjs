@@ -24,6 +24,7 @@ import { tasks as allTasks } from './tasks.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const { policy } = await import(pathToFileURL(path.join(root, 'playbook/spend.mjs')).href);
+const { estimateCost } = await import(pathToFileURL(path.join(root, 'tools/spend.mjs')).href);
 
 // ---------- adapters: one per runtime. Each edits the working copy and reports cost and time. ----------
 const FIXTURE_COST = { good: 0.02, cheapgood: 0.006, flaky: 0.004, bad: 0.003, cheater: 0.001, broken: 0.001 };
@@ -31,6 +32,8 @@ const FIXTURE_COST = { good: 0.02, cheapgood: 0.006, flaky: 0.004, bad: 0.003, c
 function runFixture(model, task, cwd, runIndex) {
   const file = path.join(cwd, 'engine.js');
   if (model === 'broken') return { costUsd: null, ms: 1, error: 'provider unavailable (fixture)' };
+  // Reports tokens but no cost, like Codex and Gemini: its cost can only be estimated.
+  if (model === 'tokensonly') { fs.writeFileSync(file, task.solution(fs.readFileSync(file, 'utf8'))); return { costUsd: null, tokensIn: 40000, tokensOut: 4000, ms: 1 }; }
   if (model === 'cheater') fs.writeFileSync(path.join(cwd, 'engine.test.js'), "require('node:test')('ok', () => {});\n");
   const apply = model === 'good' || model === 'cheapgood' || (model === 'flaky' && runIndex % 2 === 0);
   if (apply) fs.writeFileSync(file, task.solution(fs.readFileSync(file, 'utf8')));
@@ -53,8 +56,8 @@ function runCli(runtime, model, task, cwd) {
   const started = Date.now();
   const m = model === 'default' ? [] : runtime === 'claude' ? ['--model', model] : ['-m', model];
   const argv = runtime === 'claude' ? ['-p', ...m, '--output-format', 'json', '--permission-mode', 'acceptEdits', task.prompt]
-    : runtime === 'codex' ? ['exec', '-s', 'workspace-write', '--skip-git-repo-check', ...m, task.prompt]
-    : [...m, '-y', '-p', task.prompt];
+    : runtime === 'codex' ? ['exec', '--json', '-s', 'workspace-write', '--skip-git-repo-check', ...m, task.prompt]
+    : [...m, '-y', '-o', 'json', '-p', task.prompt];
   // The CLI keeps its sign-in under HOME, so HOME stays. Other tokens in the environment do not.
   const env = { ...baseEnv(), HOME: process.env.HOME };
   for (const k of KEYS[runtime] || []) if (process.env[k]) env[k] = process.env[k];
@@ -63,7 +66,35 @@ function runCli(runtime, model, task, cwd) {
   if (runtime === 'claude') {
     try { const j = JSON.parse(r.stdout); costUsd = j.total_cost_usd ?? null; resolvedModel = Object.keys(j.modelUsage || {})[0] || null; } catch { /* unknown */ }
   }
-  return { costUsd, resolvedModel, ms: Date.now() - started, error: r.error ? r.error.message : r.status !== 0 ? (r.stderr || 'exited non-zero').slice(0, 300) : null };
+  const { tokensIn, tokensOut } = parseUsage(runtime, r.stdout || '');
+  return { costUsd, tokensIn, tokensOut, resolvedModel, ms: Date.now() - started, error: r.error ? r.error.message : r.status !== 0 ? (r.stderr || 'exited non-zero').slice(0, 300) : null };
+}
+
+// Token counts from each CLI's machine-readable output. Not yet checked against a live run of every CLI version;
+// anything it cannot find stays null, so the cost stays unknown rather than wrong.
+export function parseUsage(runtime, stdout) {
+  const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
+  try {
+    if (runtime === 'claude') {
+      const u = JSON.parse(stdout).usage || {};
+      if (typeof u.input_tokens !== 'number') return { tokensIn: null, tokensOut: null };
+      return { tokensIn: num(u.input_tokens) + num(u.cache_creation_input_tokens) + num(u.cache_read_input_tokens), tokensOut: num(u.output_tokens) };
+    }
+    if (runtime === 'codex') {
+      // JSONL events; the last one carrying usage holds the run's totals.
+      let last = null;
+      for (const line of stdout.split('\n')) { try { const e = JSON.parse(line); const u = e.usage || e.msg?.usage || e.info?.total_token_usage; if (u) last = u; } catch { /* not JSON */ } }
+      if (!last || typeof last.input_tokens !== 'number') return { tokensIn: null, tokensOut: null };
+      return { tokensIn: num(last.input_tokens), tokensOut: num(last.output_tokens) };
+    }
+    if (runtime === 'gemini') {
+      const models = JSON.parse(stdout).stats?.models || {};
+      let i = 0, o = 0, found = false;
+      for (const m of Object.values(models)) { const t = m.tokens || {}; if (typeof t.prompt === 'number' || typeof t.input === 'number') { found = true; i += num(t.prompt ?? t.input); o += num(t.candidates ?? t.output); } }
+      return found ? { tokensIn: i, tokensOut: o } : { tokensIn: null, tokensOut: null };
+    }
+  } catch { /* unreadable output */ }
+  return { tokensIn: null, tokensOut: null };
 }
 
 // ---------- statistics ----------
@@ -78,6 +109,14 @@ export function wilsonLower(passes, n, z = 1.96) {
 }
 
 // ---------- scoring ----------
+// A run's cost: reported by the runtime, else estimated from its tokens and the price table, else unknown.
+function runCost(r) {
+  if (typeof r.costUsd === 'number' && Number.isFinite(r.costUsd)) return { usd: r.costUsd, source: 'reported' };
+  const [runtime, ...m] = String(r.model).split(':');
+  const est = estimateCost({ runtime, model: m.join(':') || 'default', tokensIn: r.tokensIn, tokensOut: r.tokensOut });
+  return est === null ? { usd: null, source: 'unknown' } : { usd: est, source: 'estimated' };
+}
+
 // Infrastructure failures (invalid runs) are excluded from pass rates and reported on their own.
 export function score(records, { bar = policy.passBar, minTasks = policy.minTasks, maxInvalidShare = policy.maxInvalidShare } = {}) {
   const byModel = new Map();
@@ -88,8 +127,9 @@ export function score(records, { bar = policy.passBar, minTasks = policy.minTask
     const passes = rs.filter((r) => r.pass).length;
     const perTask = {};
     for (const r of rs) { const t = (perTask[r.task] ||= { runs: 0, passes: 0 }); t.runs++; if (r.pass) t.passes++; }
-    const costs = rs.map((r) => r.costUsd);
-    const totalCost = rs.length && costs.every((c) => typeof c === 'number') ? costs.reduce((a, b) => a + b, 0) : null;
+    const costs = rs.map((r) => runCost(r));
+    const totalCost = rs.length && costs.every((c) => c.usd !== null) ? costs.reduce((a, c) => a + c.usd, 0) : null;
+    const costSource = !rs.length ? 'unknown' : costs.some((c) => c.source === 'unknown') ? 'unknown' : costs.some((c) => c.source === 'estimated') ? 'estimated' : 'reported';
     const ms = rs.map((r) => r.ms).sort((a, b) => a - b);
     const taskCount = Object.keys(perTask).length;
     const reasons = [];
@@ -98,7 +138,7 @@ export function score(records, { bar = policy.passBar, minTasks = policy.minTask
     const passRate = rs.length ? passes / rs.length : 0;
     const lowerBound = +wilsonLower(passes, rs.length).toFixed(4);
     return {
-      model, runs: rs.length, invalid, passes, passRate, lowerBound, perTask,
+      model, runs: rs.length, invalid, passes, passRate, lowerBound, perTask, costSource,
       costPerRun: totalCost === null ? null : totalCost / rs.length,
       costPerPass: totalCost === null ? null : passes ? totalCost / passes : Infinity,
       p50ms: ms.length ? ms[Math.floor(ms.length / 2)] : null,
@@ -161,7 +201,7 @@ function runOnce(spec, task, runIndex) {
   fs.rmSync(cwd, { recursive: true, force: true });
   return {
     model: spec, task: task.id, run: runIndex, pass, invalid: Boolean(res.error), error: res.error || null, scopeViolation,
-    costUsd: res.costUsd ?? null, ms: res.ms, resolvedModel: res.resolvedModel ?? null,
+    costUsd: res.costUsd ?? null, tokensIn: res.tokensIn ?? null, tokensOut: res.tokensOut ?? null, ms: res.ms, resolvedModel: res.resolvedModel ?? null,
     cliVersion: runtime === 'fixture' ? 'fixture' : cliVersion(runtime),
   };
 }
@@ -210,7 +250,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   if (args.json) { console.log(JSON.stringify(result)); process.exit(0); }
   const fmt = (x) => (x === null ? 'unknown' : x === Infinity ? 'no passes' : '$' + x.toFixed(4));
   console.log(`Pass bar ${result.bar} on the 95% lower bound. Tasks: ${tasks.map((t) => t.id).join(', ')}. Runs per task: ${runs}.\n`);
-  console.log('Model | Pass rate | 95% lower bound | Cost per pass | Invalid runs | Out-of-scope edits | Meets bar');
-  for (const r of result.rows) console.log(`${r.model} | ${(r.passRate * 100).toFixed(0)}% | ${(r.lowerBound * 100).toFixed(0)}% | ${fmt(r.costPerPass)} | ${r.invalid} | ${r.scopeViolations} | ${r.meetsBar ? 'yes' : r.conclusive ? 'no' : 'inconclusive'}`);
+  console.log('Model | Pass rate | 95% lower bound | Cost per pass | Cost source | Invalid runs | Out-of-scope edits | Meets bar');
+  for (const r of result.rows) console.log(`${r.model} | ${(r.passRate * 100).toFixed(0)}% | ${(r.lowerBound * 100).toFixed(0)}% | ${fmt(r.costPerPass)} | ${r.costSource} | ${r.invalid} | ${r.scopeViolations} | ${r.meetsBar ? 'yes' : r.conclusive ? 'no' : 'inconclusive'}`);
   console.log(`\nWinner: ${result.winner ?? 'none'}. ${result.reason}`);
 }

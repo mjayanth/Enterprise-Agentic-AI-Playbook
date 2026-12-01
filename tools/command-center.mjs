@@ -16,10 +16,10 @@ const load = (rel) => import(pathToFileURL(path.join(root, rel)).href);
 const { agents } = await load('playbook/roster.mjs');
 const routing = await load('playbook/routing.mjs');
 const { budgets } = await load('playbook/spend.mjs');
-const { allocate, validateEvent, readEvents: readLog, EVENTS } = await load('tools/spend.mjs');
+const { allocate, validateEvent, readEvents: readLog, costOf, EVENTS } = await load('tools/spend.mjs');
 
 const OUT = path.join(root, 'telemetry/command-center');
-const COLUMNS = ['at', 'outcome', 'lane', 'seat', 'runtime', 'model', 'result', 'durationMs', 'tokensIn', 'tokensOut', 'costUsd', 'commit', 'sample'];
+const COLUMNS = ['at', 'outcome', 'lane', 'seat', 'runtime', 'model', 'result', 'durationMs', 'tokensIn', 'tokensOut', 'costUsd', 'costEstimatedUsd', 'costSource', 'commit', 'sample'];
 
 // Run events only, deduplicated; unreadable lines are skipped by the shared reader.
 export function readEvents(file = EVENTS) {
@@ -58,7 +58,9 @@ export function runRows(events) {
   return events.map((e) => {
     const errors = validateEvent(e);
     if (errors.length) throw new Error(`Invalid run event at ${e.at || '?'}: ${errors.join('; ')}`);
-    return Object.fromEntries(COLUMNS.map((c) => [c, c === 'sample' ? e.sample === true : e[c] ?? null]));
+    const cost = costOf(e);
+    const derived = { costEstimatedUsd: cost.source === 'estimated' ? cost.usd : null, costSource: cost.source };
+    return Object.fromEntries(COLUMNS.map((c) => [c, c === 'sample' ? e.sample === true : c in derived ? derived[c] : e[c] ?? null]));
   });
 }
 
