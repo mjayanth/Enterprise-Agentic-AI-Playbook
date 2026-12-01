@@ -1,0 +1,12 @@
+{
+  "name": "ai-playbook",
+  "owner": { "name": "Jay" },
+  "metadata": { "description": "Jay's AI Playbook for Enterprises as installable agents, for every builder." },
+  "plugins": [
+    {
+      "name": "playbook",
+      "source": "./plugin",
+      "description": "Mission Control and the slice-1 agents, generated from the playbook."
+    }
+  ]
+}

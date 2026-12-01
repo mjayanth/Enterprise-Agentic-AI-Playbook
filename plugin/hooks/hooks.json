@@ -1,0 +1,16 @@
+{
+  "description": "Playbook guard: no agent merges, nobody pushes to main, and lane edits stay inside the packet.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/guard.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "providers": {
+    "anthropic": {
+      "runtime": "claude",
+      "baa": null
+    },
+    "openai": {
+      "runtime": "codex",
+      "baa": null
+    },
+    "google": {
+      "runtime": "gemini",
+      "baa": null
+    }
+  },
+  "classes": {
+    "cheap": {
+      "claude": "haiku",
+      "codex": null,
+      "gemini": null
+    },
+    "mid": {
+      "claude": "sonnet",
+      "codex": null,
+      "gemini": null
+    },
+    "strong": {
+      "claude": "opus",
+      "codex": null,
+      "gemini": null
+    }
+  },
+  "riskFloor": {
+    "low": null,
+    "medium": "mid",
+    "high": "strong"
+  },
+  "seats": {
+    "mission-control": {
+      "class": "mid",
+      "data": "metadata",
+      "providers": [
+        "anthropic"
+      ],
+      "models": {
+        "claude": "sonnet",
+        "codex": null,
+        "gemini": null
+      },
+      "pick": null
+    },
+    "spend": {
+      "class": "cheap",
+      "data": "metadata",
+      "providers": [
+        "anthropic",
+        "openai",
+        "google"
+      ],
+      "models": {
+        "claude": "haiku",
+        "codex": null,
+        "gemini": null
+      },
+      "pick": null
+    },
+    "outcome-lead": {
+      "class": "mid",
+      "data": "synthetic",
+      "providers": [
+        "anthropic"
+      ],
+      "models": {
+        "claude": "sonnet",
+        "codex": null,
+        "gemini": null
+      },
+      "pick": null
+    },
+    "spec": {
+      "class": "mid",
+      "data": "synthetic",
+      "providers": [
+        "anthropic",
+        "openai",
+        "google"
+      ],
+      "models": {
+        "claude": "sonnet",
+        "codex": null,
+        "gemini": null
+      },
+      "pick": null
+    },
+    "eval": {
+      "class": "mid",
+      "data": "synthetic",
+      "providers": [
+        "anthropic",
+        "openai",
+        "google"
+      ],
+      "models": {
+        "claude": "sonnet",
+        "codex": null,
+        "gemini": null
+      },
+      "pick": null
+    },
+    "build-pod": {
+      "class": "mid",
+      "data": "synthetic",
+      "providers": [
+        "anthropic"
+      ],
+      "models": {
+        "claude": "sonnet",
+        "codex": null,
+        "gemini": null
+      },
+      "pick": null
+    },
+    "implementer": {
+      "class": "cheap",
+      "data": "synthetic",
+      "providers": [
+        "anthropic",
+        "openai",
+        "google"
+      ],
+      "models": {
+        "claude": "haiku",
+        "codex": null,
+        "gemini": null
+      },
+      "pick": null
+    },
+    "verify-panel": {
+      "class": "strong",
+      "data": "synthetic",
+      "providers": [
+        "anthropic"
+      ],
+      "models": {
+        "claude": "opus",
+        "codex": null,
+        "gemini": null
+      },
+      "pick": null
+    },
+    "judge": {
+      "class": "strong",
+      "data": "synthetic",
+      "providers": [
+        "anthropic",
+        "openai",
+        "google"
+      ],
+      "models": {
+        "claude": "opus",
+        "codex": null,
+        "gemini": null
+      },
+      "pick": null
+    },
+    "ship": {
+      "class": "cheap",
+      "data": "metadata",
+      "providers": [
+        "anthropic"
+      ],
+      "models": {
+        "claude": "haiku",
+        "codex": null,
+        "gemini": null
+      },
+      "pick": null
+    }
+  }
+}

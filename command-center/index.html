@@ -1,0 +1,360 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .cc { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .cc h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .cc h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .cc p { margin: 0; max-width: 70ch; }
+  .cc-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .cc-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .cc-take { font-size: var(--cds-font-size-body); line-height: 1.5; }
+  .cc-take b { font-variant-numeric: tabular-nums; }
+  .cc-sample { border: 1px solid var(--color-warn); color: var(--color-fg); border-radius: var(--cds-radius); padding: var(--cds-pad-md); font-size: var(--cds-font-size-caption); }
+  .cc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+  .cc-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+  .cc-tile .cc-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .cc-tile .cc-bad { color: var(--color-bad); }
+  .cc-section { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+  .cc-chart { position: relative; min-height: 220px; }
+  .cc-chart svg { display: block; width: 100%; }
+  .cc-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .cc-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .cc-legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .cc-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--sw); }
+  .cc-wrap { overflow-x: auto; }
+  .cc-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .cc-table th, .cc-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .cc-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+  .cc-table td.n, .cc-table th.n { text-align: right; }
+  .cc-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .cc-pill.pass, .cc-pill.allocate { color: var(--color-ok); }
+  .cc-pill.fail, .cc-pill.error, .cc-pill.pause { color: var(--color-bad); }
+  .cc-pill.blocked { color: var(--color-warn); }
+  .cc-flag { color: var(--color-warn); }
+  .cc-fail { color: var(--color-bad); }
+</style>
+
+<div class="cc">
+  <header class="cc-head" id="summary">
+    <h1>Command Center</h1>
+    <p class="cc-take">
+      <b data-draw="t-runs" data-source="totals" data-field="runs" data-row="0" class="dash-skeleton">—</b> agent runs across
+      <b data-draw="t-outcomes" data-source="totals" data-field="outcomes" data-row="0" class="dash-skeleton">—</b> outcomes, and
+      <b data-draw="t-rate" data-source="totals" data-field="passRatePct" data-row="0" class="dash-skeleton">—</b>% passed.
+      Known spend is $<b data-draw="t-cost" data-source="totals" data-field="knownCostUsd" data-row="0" class="dash-skeleton">—</b>, and
+      <b data-draw="t-unknown" data-source="totals" data-field="unknownCostRuns" data-row="0" class="dash-skeleton">—</b> runs reported no cost, so true spend is higher.
+    </p>
+    <p class="cc-muted">Mission Control records every agent it launches through Paradev. Cost that a runtime does not report is counted as unknown, never as zero.</p>
+  </header>
+
+  <div class="cc-sample" id="sample-note" hidden>
+    These are sample runs, generated so the page can be seen before any real run. Every outcome starting with SAMPLE is made up. Real runs replace them once Mission Control records and exports them.
+  </div>
+
+  <section class="cc-tiles" id="tiles" aria-label="Totals">
+    <div class="cc-tile" id="tile-runs"><span class="cc-muted">Agent runs</span><span class="cc-num dash-skeleton" data-draw="k-runs" data-source="totals" data-field="runs" data-row="0">—</span></div>
+    <div class="cc-tile" id="tile-rate"><span class="cc-muted">Passed, % of runs</span><span class="cc-num dash-skeleton" data-draw="k-rate" data-source="totals" data-field="passRatePct" data-row="0">—</span></div>
+    <div class="cc-tile" id="tile-cost"><span class="cc-muted">Known spend, USD</span><span class="cc-num dash-skeleton" data-draw="k-cost" data-source="totals" data-field="knownCostUsd" data-row="0">—</span></div>
+    <div class="cc-tile" id="tile-unknown"><span class="cc-muted">Runs with no cost reported</span><span class="cc-num dash-skeleton" data-draw="k-unknown" data-source="totals" data-field="unknownCostRuns" data-row="0">—</span></div>
+    <div class="cc-tile" id="tile-blocked"><span class="cc-muted">Failed or blocked runs</span><span class="cc-num dash-skeleton" data-draw="k-blocked" data-source="totals" data-field="notPassed" data-row="0">—</span></div>
+  </section>
+
+  <section class="cc-section" id="outcomes">
+    <h2>By outcome</h2>
+    <p class="cc-muted">Each outcome is run by one Outcome lead in its own Paradev workspace, with a budget of $<span data-draw="budget">—</span> across all seats and retries. Budget left counts known spend only, so it is too high wherever a run reported no cost.</p>
+    <div class="cc-wrap">
+      <table class="cc-table" data-source="by_outcome" data-row-key="outcome">
+        <thead><tr>
+          <th data-field="outcome">Outcome</th>
+          <th class="n" data-field="runs">Runs</th>
+          <th class="n" data-field="passes">Passed</th>
+          <th class="n" data-field="passRatePct">Passed %</th>
+          <th class="n" data-field="notPassed">Failed or blocked</th>
+          <th class="n" data-field="knownCostUsd">Known spend, USD</th>
+          <th class="n" data-field="unknownCostRuns">No cost reported</th>
+          <th class="n" data-field="budgetLeftUsd">Budget left, USD</th>
+        </tr></thead>
+        <tbody data-draw="outcome-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cc-section" id="seat-models">
+    <h2>Runs by seat and model</h2>
+    <p class="cc-muted">Which model filled each seat, and how often it passed. The bake-off uses the same split to rank models by cost per passed task.</p>
+    <div class="cc-legend" aria-hidden="true">
+      <span class="cc-swatch-pass">Passed</span>
+      <span style="--sw: var(--cds-chart-muted)">Failed, blocked or error</span>
+    </div>
+    <div class="cc-chart" data-draw="seat-chart" data-source="by_seat_model" id="seat-chart"></div>
+    <div class="cc-wrap">
+      <table class="cc-table" data-source="by_seat_model" data-row-key="key">
+        <thead><tr>
+          <th data-field="seat">Seat</th>
+          <th data-field="model">Model</th>
+          <th class="n" data-field="runs">Runs</th>
+          <th class="n" data-field="passRatePct">Passed %</th>
+          <th class="n" data-field="knownCostUsd">Known spend, USD</th>
+          <th class="n" data-field="costPerPass">USD per passed run</th>
+        </tr></thead>
+        <tbody data-draw="seat-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cc-section" id="routing">
+    <h2>What the allocator picks now</h2>
+    <p class="cc-muted">For each seat at low risk: the data it may see, the providers it may use, and the model Mission Control would launch it with. Medium risk never goes below a mid model, and high risk never below a strong one.</p>
+    <div class="cc-wrap">
+      <table class="cc-table" data-source="seats" data-row-key="seat">
+        <thead><tr>
+          <th data-field="seat">Seat</th>
+          <th data-field="step">Step</th>
+          <th data-field="data">Data</th>
+          <th data-field="providers">Providers allowed</th>
+          <th data-field="model">Model</th>
+          <th data-field="decision">Decision</th>
+          <th data-field="flags">Flags</th>
+        </tr></thead>
+        <tbody data-draw="routing-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cc-section" id="recent">
+    <h2>Recent runs</h2>
+    <p class="cc-muted">The last 25 agent runs, newest first.</p>
+    <div class="cc-wrap">
+      <table class="cc-table" data-source="recent" data-row-key="at">
+        <thead><tr>
+          <th data-field="at">Started (UTC)</th>
+          <th data-field="outcome">Outcome</th>
+          <th data-field="lane">Lane</th>
+          <th data-field="seat">Seat</th>
+          <th data-field="model">Model</th>
+          <th data-field="result">Result</th>
+          <th class="n" data-field="durationS">Seconds</th>
+          <th class="n" data-field="costUsd">USD</th>
+        </tr></thead>
+        <tbody data-draw="recent-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="definitions">
+    <summary>How these numbers are worked out</summary>
+    <p class="cc-muted">A run is one agent launched by Mission Control, recorded with node tools/spend.mjs record. Passed % is passed runs over all runs. Known spend adds only the runs whose runtime reported a cost. USD per passed run is known spend over passed runs, and is left blank when any run in the row has no cost reported. The allocator table comes from the playbook's routing file and tools/spend.mjs allocate at the time of the last export.</p>
+  </details>
+</div>
+
+<script>
+  // The per-outcome budget the builder set in playbook/spend.mjs. Change both together.
+  window.CC_BUDGET_USD = 5;
+
+  dash.calc('totals', {
+    title: 'Totals across all runs',
+    description: 'Runs, passes and known spend added up over every recorded run.',
+    inputs: ['runs'],
+    fn: (runs) => {
+      const tally = { runs: 0, passes: 0, knownCostUsd: 0, unknownCostRuns: 0 };
+      for (const r of runs) {
+        tally.runs += 1;
+        if (r.result === 'pass') tally.passes += 1;
+        if (typeof r.costUsd === 'number') tally.knownCostUsd += r.costUsd; else tally.unknownCostRuns += 1;
+      }
+      return [{
+        runs: tally.runs, passes: tally.passes, notPassed: tally.runs - tally.passes,
+        passRatePct: tally.runs ? Math.round((100 * tally.passes) / tally.runs) : 0,
+        knownCostUsd: Math.round(tally.knownCostUsd * 100) / 100,
+        unknownCostRuns: tally.unknownCostRuns,
+        outcomes: new Set(runs.map((r) => r.outcome)).size,
+      }];
+    },
+  });
+
+  dash.calc('by_outcome', {
+    title: 'Runs by outcome',
+    description: 'The same totals for each outcome, and the per-outcome budget minus known spend.',
+    inputs: ['runs'],
+    fn: (runs) => {
+      const budgetUsd = window.CC_BUDGET_USD;
+      const m = new Map();
+      for (const r of runs) {
+        const g = m.get(r.outcome) || { outcome: r.outcome, runs: 0, passes: 0, knownCostUsd: 0, unknownCostRuns: 0 };
+        g.runs += 1;
+        if (r.result === 'pass') g.passes += 1;
+        if (typeof r.costUsd === 'number') g.knownCostUsd += r.costUsd; else g.unknownCostRuns += 1;
+        m.set(r.outcome, g);
+      }
+      return [...m.values()].map((g) => ({
+        outcome: g.outcome, runs: g.runs, passes: g.passes, notPassed: g.runs - g.passes,
+        passRatePct: Math.round((100 * g.passes) / g.runs),
+        knownCostUsd: Math.round(g.knownCostUsd * 100) / 100, unknownCostRuns: g.unknownCostRuns,
+        budgetLeftUsd: Math.round((budgetUsd - g.knownCostUsd) * 100) / 100,
+      }));
+    },
+  });
+
+  dash.calc('by_seat_model', {
+    title: 'Runs by seat and model',
+    description: 'The same totals for each seat and the model that filled it.',
+    inputs: ['runs'],
+    fn: (runs) => {
+      const m = new Map();
+      for (const r of runs) {
+        const key = `${r.seat} · ${r.runtime}:${r.model}`;
+        const g = m.get(key) || { key, seat: r.seat, model: `${r.runtime}:${r.model}`, runs: 0, passes: 0, knownCostUsd: 0, unknownCostRuns: 0 };
+        g.runs += 1;
+        if (r.result === 'pass') g.passes += 1;
+        if (typeof r.costUsd === 'number') g.knownCostUsd += r.costUsd; else g.unknownCostRuns += 1;
+        m.set(key, g);
+      }
+      return [...m.values()].map((g) => ({
+        key: g.key, seat: g.seat, model: g.model, runs: g.runs, passes: g.passes,
+        passRatePct: Math.round((100 * g.passes) / g.runs),
+        knownCostUsd: Math.round(g.knownCostUsd * 100) / 100, unknownCostRuns: g.unknownCostRuns,
+        costPerPass: g.unknownCostRuns === 0 && g.passes > 0 ? Math.round((g.knownCostUsd / g.passes) * 100) / 100 : null,
+      }));
+    },
+  });
+
+  dash.calc('recent', {
+    title: 'Recent runs',
+    description: 'The last 25 runs, newest first, with duration in seconds.',
+    inputs: ['runs'],
+    fn: (runs) => [...runs].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 25).map((r) => ({
+      at: r.at, outcome: r.outcome, lane: r.lane, seat: r.seat, model: `${r.runtime}:${r.model}`, result: r.result,
+      durationS: Math.round(r.durationMs / 1000), costUsd: typeof r.costUsd === 'number' ? r.costUsd : null,
+    })),
+  });
+
+  // The sample note shows while any run is a sample; the legend swatch takes the first series color.
+  dash.onData(() => {
+    const r = dash.data('runs');
+    const isSample = r.status === 'ok' && r.data.some((x) => x.sample === true || x.sample === 'true');
+    document.querySelectorAll('#sample-note').forEach((el) => { el.hidden = !isSample; });
+    document.querySelectorAll('.cc-swatch-pass').forEach((el) => { el.style.setProperty('--sw', dash.colors[0]); });
+  });
+</script>
+
+<script>
+  const fmtCost = (v) => v.toFixed(2);
+  const figures = {
+    't-runs': 'runs', 't-outcomes': 'outcomes', 't-rate': 'passRatePct', 't-cost': 'knownCostUsd', 't-unknown': 'unknownCostRuns',
+    'k-runs': 'runs', 'k-rate': 'passRatePct', 'k-cost': 'knownCostUsd', 'k-unknown': 'unknownCostRuns', 'k-blocked': 'notPassed',
+  };
+  for (const [name, field] of Object.entries(figures)) {
+    dash.draw(name, (el) => {
+      const t = dash.data('totals');
+      if (t.status === 'loading') { el.textContent = ''; return; }
+      el.classList.remove('dash-skeleton');
+      if (t.status !== 'ok' || !t.data.length) { el.textContent = '—'; return; }
+      const v = t.data[0][field];
+      el.textContent = field === 'knownCostUsd' ? fmtCost(v) : String(v);
+      if (name === 'k-unknown' || name === 'k-blocked') el.classList.toggle('cc-bad', v > 0);
+    });
+  }
+
+  function cell(tr, text, cls) {
+    const td = document.createElement('td');
+    if (cls) td.className = cls;
+    td.textContent = text;
+    tr.appendChild(td);
+    return td;
+  }
+  function pill(tr, text) {
+    const td = document.createElement('td');
+    const s = document.createElement('span');
+    s.className = `cc-pill ${text}`;
+    s.textContent = text;
+    td.appendChild(s);
+    tr.appendChild(td);
+  }
+  function emptyRow(tbody, cols, text) {
+    const tr = document.createElement('tr');
+    const td = cell(tr, text, 'cc-muted');
+    td.colSpan = cols;
+    tbody.appendChild(tr);
+  }
+  function tableDraw(name, source, cols, row) {
+    dash.draw(name, (tbody) => {
+      tbody.replaceChildren();
+      const d = dash.data(source);
+      if (d.status === 'loading') return emptyRow(tbody, cols, 'Loading…');
+      if (d.status === 'error') return emptyRow(tbody, cols, 'This table did not load.');
+      if (d.status !== 'ok') return emptyRow(tbody, cols, '—');
+      if (!d.data.length) return emptyRow(tbody, cols, 'No runs recorded yet.');
+      for (const r of d.data) { const tr = document.createElement('tr'); row(tr, r); tbody.appendChild(tr); }
+    });
+  }
+
+  dash.draw('budget', (el) => { el.textContent = String(window.CC_BUDGET_USD); });
+
+  tableDraw('outcome-rows', 'by_outcome', 8, (tr, r) => {
+    cell(tr, r.outcome); cell(tr, String(r.runs), 'n'); cell(tr, String(r.passes), 'n'); cell(tr, String(r.passRatePct), 'n');
+    cell(tr, String(r.notPassed), r.notPassed > 0 ? 'n cc-fail' : 'n'); cell(tr, fmtCost(r.knownCostUsd), 'n');
+    cell(tr, String(r.unknownCostRuns), r.unknownCostRuns > 0 ? 'n cc-flag' : 'n');
+    const left = r.budgetLeftUsd;
+    cell(tr, left < 0 ? `over by ${fmtCost(-left)}` : fmtCost(left), left < 0 ? 'n cc-fail' : left < 0.2 * window.CC_BUDGET_USD ? 'n cc-flag' : 'n');
+  });
+  tableDraw('seat-rows', 'by_seat_model', 6, (tr, r) => {
+    cell(tr, r.seat); cell(tr, r.model); cell(tr, String(r.runs), 'n'); cell(tr, String(r.passRatePct), 'n');
+    cell(tr, fmtCost(r.knownCostUsd), 'n');
+    cell(tr, r.costPerPass === null ? 'unknown' : fmtCost(r.costPerPass), r.costPerPass === null ? 'n cc-flag' : 'n');
+  });
+  tableDraw('routing-rows', 'seats', 7, (tr, r) => {
+    cell(tr, r.seat); cell(tr, r.step); cell(tr, r.data); cell(tr, r.providers);
+    cell(tr, r.model || '—');
+    pill(tr, r.decision); cell(tr, r.flags || 'None', r.flags ? 'cc-flag' : 'cc-muted');
+  });
+  tableDraw('recent-rows', 'recent', 8, (tr, r) => {
+    cell(tr, String(r.at).replace('T', ' ').slice(0, 16)); cell(tr, r.outcome); cell(tr, r.lane); cell(tr, r.seat); cell(tr, r.model);
+    pill(tr, r.result); cell(tr, String(r.durationS), 'n');
+    cell(tr, r.costUsd === null ? 'unknown' : fmtCost(r.costUsd), r.costUsd === null ? 'n cc-flag' : 'n');
+  });
+
+  dash.draw('seat-chart', (box) => {
+    const d = dash.data('by_seat_model');
+    box.replaceChildren();
+    if (d.status === 'loading') return;
+    if (d.status === 'error') { box.textContent = 'This chart did not load.'; return; }
+    if (d.status !== 'ok' || !d.data.length) { box.textContent = d.status === 'ok' ? 'No runs recorded yet.' : '—'; return; }
+    const rows = [...d.data].sort((a, b) => b.runs - a.runs || a.key.localeCompare(b.key));
+    const width = box.clientWidth || 600;
+    const bar = 22, gap = 8, top = 4, bottom = 24;
+    const height = top + rows.length * (bar + gap) + bottom;
+    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
+      .attr('role', 'img').attr('aria-label', 'Horizontal bars of agent runs for each seat and model, split into passed and not passed.');
+    const labels = svg.append('g');
+    labels.selectAll('text').data(rows).join('text').text((r) => r.key)
+      .attr('y', (r, i) => top + i * (bar + gap) + bar / 2).attr('dy', '0.35em');
+    let left = 0;
+    labels.selectAll('text').each(function () { left = Math.max(left, this.getComputedTextLength()); });
+    left = Math.min(left + 12, width * 0.5);
+    labels.selectAll('text').attr('x', left - 8).attr('text-anchor', 'end');
+    const right = 96;
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.runs)]).nice().range([left, Math.max(left + 40, width - right)]);
+    svg.append('g').attr('transform', `translate(0,${height - bottom})`)
+      .call(d3.axisBottom(x).ticks(Math.max(2, Math.min(d3.max(rows, (r) => r.runs), Math.floor((width - left) / 80)))).tickFormat(d3.format('d')))
+      .call((g) => g.select('.domain').remove())
+      .call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-axis)'));
+    const tip = document.createElement('div');
+    tip.className = 'cc-tip';
+    tip.hidden = true;
+    box.appendChild(tip);
+    const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${top + i * (bar + gap)})`);
+    g.append('rect').attr('x', left).attr('height', bar).attr('width', (r) => Math.max(0, x(r.passes) - left)).style('fill', dash.colors[0]);
+    g.append('rect').attr('x', (r) => x(r.passes)).attr('height', bar).attr('width', (r) => Math.max(0, x(r.runs) - x(r.passes))).style('fill', 'var(--cds-chart-muted)');
+    g.append('text').attr('x', (r) => x(r.runs) + 6).attr('y', bar / 2).attr('dy', '0.35em').text((r) => `${r.passes} of ${r.runs} passed`);
+    g.append('rect').attr('x', 0).attr('y', -gap / 2).attr('width', width).attr('height', bar + gap).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => {
+        tip.hidden = false;
+        tip.textContent = `${r.key}: ${r.passes} of ${r.runs} passed, $${fmtCost(r.knownCostUsd)} known spend${r.unknownCostRuns ? `, ${r.unknownCostRuns} with no cost reported` : ''}`;
+        const b = box.getBoundingClientRect();
+        const px = Math.min(ev.clientX - b.left + 12, box.clientWidth - tip.offsetWidth - 4);
+        tip.style.left = `${Math.max(0, px)}px`;
+        tip.style.top = `${ev.clientY - b.top + 12}px`;
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+</script>

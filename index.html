@@ -1,0 +1,1592 @@
+<title>Jay's AI Playbook for Enterprises</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A loop-execution playbook for building with AI agents across an enterprise: two flows, agents of agents, multi-model routing and spend, Command Center, a worked example and setup.">
+<meta property="og:title" content="Jay's AI Playbook for Enterprises">
+<meta property="og:description" content="Anyone can build. Engineering makes it scale. A playbook for running AI agents in loops, with gates, evidence and a budget.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one loop diagram as the front page; each step opens a drill-down view. */
+:root {
+  color-scheme: light dark;
+  /* Clean UI: white ground, near-black text, neutral grey surfaces, one teal accent. Amber and red only for warnings. */
+  --bg: light-dark(#FFFFFF, #0B0E11);
+  --panel: light-dark(#FFFFFF, #0B0E11);
+  --panel-soft: light-dark(#F5F6F7, #171B20);
+  --text: light-dark(#0A0F14, #F4F6F8);
+  --muted: light-dark(#56606B, #A9B2BC);
+  --faint: light-dark(#6F7985, #87929D);
+  --line: light-dark(#E6E8EB, #23292F);
+  --line-strong: light-dark(#C9CED4, #3A424B);
+  --accent: light-dark(#0B7A75, #4FD1C5);
+  --mission: var(--accent);
+  --mission-ink: var(--accent);
+  --build: var(--accent);
+  --proof: var(--accent);
+  --data: var(--accent);
+  --gate: light-dark(#B45309, #F6C76B);
+  --risk: light-dark(#B42318, #FF9A8F);
+  --risk-soft: var(--panel-soft);
+  --mission-soft: var(--panel-soft);
+  /* One family throughout. The three names are kept so every rule still resolves. */
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: var(--sans);
+  --mono: var(--sans);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.wrap { max-width: 1120px; margin: 0 auto; }
+h1, h2, h3, p { margin: 0; }
+a { color: var(--mission-ink); }
+:focus-visible { outline: 2px solid var(--mission); outline-offset: 2px; }
+
+.top { border: 1px solid var(--line); border-left: 5px solid var(--mission); background: var(--panel); padding: 22px 24px; }
+.eyebrow { color: var(--mission-ink); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+h1 { font-size: 32px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.sub { margin-top: 8px; color: var(--muted); font-size: 15px; max-width: 70ch; }
+
+.nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+.nav a { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 5px 10px; font-size: 12.5px; font-weight: 500; text-decoration: none; }
+.nav a:hover { color: var(--text); border-color: var(--line-strong); }
+.nav a[aria-current="page"] { color: var(--bg); background: var(--text); border-color: var(--text); }
+.nav .sep { width: 1px; background: var(--line-strong); margin: 0 4px; }
+
+h2 { font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; margin: 26px 0 6px; text-wrap: balance; }
+h3 { font-size: 13.5px; line-height: 1.3; font-weight: 600; margin-bottom: 6px; }
+.lede { color: var(--muted); font-size: 15px; max-width: 72ch; margin-bottom: 14px; }
+.label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); margin: 22px 0 8px; }
+
+.principle { border: 1px solid var(--line); border-left: 5px solid var(--mission); background: var(--mission-soft); padding: 12px 14px; margin-bottom: 14px; }
+.principle b { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--mission-ink); margin-bottom: 3px; }
+.principle p { font-size: 16px; line-height: 1.4; font-weight: 600; max-width: 66ch; }
+.principle span { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; max-width: 75ch; }
+
+.grid { display: grid; gap: 12px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .g5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 880px) { .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .g2, .g3, .g4, .g5 { grid-template-columns: 1fr; } h1 { font-size: 26px; } h2 { font-size: 21px; } }
+
+.box { border: 1px solid var(--line); background: var(--panel); padding: 12px 14px; min-width: 0; }
+.box.soft { background: var(--panel-soft); }
+.s-mission { border-top: 4px solid var(--mission); }
+.s-build { border-top: 4px solid var(--build); }
+.s-gate { border-top: 4px solid var(--gate); }
+.s-proof { border-top: 4px solid var(--proof); }
+.s-risk { border-top: 4px solid var(--risk); }
+.s-data { border-top: 4px solid var(--data); }
+.txt { color: var(--muted); font-size: 13px; }
+.tiny { color: var(--faint); font-size: 12px; }
+.list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 5px; }
+.list li { color: var(--muted); font-size: 13px; padding-left: 14px; position: relative; }
+.list li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; background: var(--line-strong); }
+.warn { border: 1px solid var(--line); border-left: 5px solid var(--risk); background: var(--risk-soft); padding: 12px 14px; }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); background: var(--panel); min-width: 560px; }
+th, td { border-top: 1px solid var(--line); text-align: left; vertical-align: top; padding: 8px 10px; font-size: 12.5px; }
+th { background: var(--panel-soft); font-weight: 600; }
+td { color: var(--muted); }
+td:first-child { color: var(--text); font-weight: 500; }
+.code { font-family: var(--mono); font-size: 12px; }
+
+.flow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.flow.f6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 900px) { .flow, .flow.f6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .flow, .flow.f6 { grid-template-columns: 1fr; } }
+.step { border: 1px solid var(--line); background: var(--panel); padding: 10px; }
+.step b { display: block; font-size: 12.5px; margin-bottom: 4px; }
+.step span { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.step i { font-style: normal; color: var(--faint); font-size: 11px; font-weight: 700; }
+
+/* the loop diagram */
+figure { margin: 16px 0 0; }
+.loop { border: 1px solid var(--line); background: var(--panel); }
+.loop svg { display: block; width: 100%; min-width: 860px; height: auto; color: var(--muted); font-family: var(--sans); }
+figcaption { color: var(--faint); font-size: 12.5px; margin-top: 8px; max-width: 80ch; }
+.node rect.b { fill: var(--panel-soft); stroke: var(--line-strong); stroke-width: 1.2; }
+.node:hover rect.b, .node:focus-visible rect.b { stroke: var(--text); stroke-width: 2; }
+.node { cursor: pointer; outline: none; }
+.nt { font-size: 15px; font-weight: 600; fill: var(--text); }
+.ns { font-size: 11px; fill: var(--muted); }
+.intake-t { font-size: 12.5px; font-weight: 700; fill: var(--text); }
+.al { font-size: 11px; fill: var(--muted); }
+.mid { font-size: 11px; font-weight: 700; letter-spacing: .08em; fill: var(--faint); }
+.ext rect { fill: none; stroke: var(--line-strong); stroke-dasharray: 5 4; }
+.ext text { font-size: 12px; fill: var(--muted); font-weight: 500; }
+.pill-r { fill: var(--panel); stroke: var(--line); }
+.pill-t { font-size: 11.5px; fill: var(--text); }
+.a-mission { fill: var(--mission); } .a-build { fill: var(--build); } .a-gate { fill: var(--gate); }
+.a-proof { fill: var(--proof); } .a-risk { fill: var(--risk); } .a-data { fill: var(--data); }
+
+.cards a { display: block; text-decoration: none; color: inherit; }
+.cards a:hover { border-color: var(--line-strong); }
+.cards .n { font-size: 11px; font-weight: 700; color: var(--faint); letter-spacing: .05em; }
+
+/* stacked tasks picture */
+.stackpic { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 620px) { .stackpic { grid-template-columns: 1fr; } }
+.bars { display: grid; gap: 3px; margin-top: 8px; }
+.bar { font-size: 11.5px; padding: 3px 8px; border: 1px solid var(--line); background: var(--panel-soft); color: var(--muted); }
+.pr { border: 2px solid var(--build); padding: 8px; }
+.pr.bad { border-color: var(--risk); border-style: dashed; }
+.pr > b { font-size: 12px; }
+
+.tree { display: grid; gap: 8px; }
+.lvl { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.tree .down { text-align: center; color: var(--faint); font-size: 12px; }
+
+.cs { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; fill: var(--faint); }
+.node rect.hub { fill: var(--mission-soft); stroke-dasharray: 2 3; }
+.agent { border: 1px solid var(--line); border-left: 5px solid var(--build); background: var(--panel); margin-bottom: 14px; }
+.agent-h { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 10px 14px; background: var(--panel-soft); }
+.call { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+.agent dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+.agent dl > div { padding: 10px 14px; border-top: 1px solid var(--line); min-width: 0; }
+.agent dt { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); font-weight: 700; margin-bottom: 3px; }
+.agent dd { margin: 0; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 880px) { .agent dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .agent dl { grid-template-columns: 1fr; } }
+.pager { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); }
+.pager a { font-weight: 500; text-decoration: none; }
+.footer { margin-top: 28px; color: var(--faint); font-size: 12px; }
+
+/* ---- Clean UI layer: rounded neutral surfaces, no coloured stripes ---- */
+.wrap { max-width: 1080px; }
+.top { border: 0; background: none; padding: 12px 0 0; }
+.eyebrow { color: var(--muted); letter-spacing: .06em; }
+h1 { font-size: 40px; letter-spacing: -0.03em; }
+.sub { font-size: 16px; margin-top: 12px; }
+.nav { gap: 8px; margin-top: 22px; }
+.nav a { border: 0; background: var(--panel-soft); color: var(--text); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; }
+.nav a:hover { background: var(--line); color: var(--text); }
+.nav a[aria-current="page"] { background: var(--text); color: var(--bg); }
+.nav .sep { background: none; width: 2px; margin: 0; }
+h2 { font-size: 30px; letter-spacing: -0.025em; margin: 40px 0 8px; }
+.lede { font-size: 16px; margin-bottom: 18px; }
+.label { color: var(--muted); margin: 32px 0 10px; }
+a { color: var(--accent); }
+.box, .step, .principle, .warn { border: 0; background: var(--panel-soft); border-radius: 14px; padding: 16px 18px; }
+.s-mission, .s-build, .s-gate, .s-proof, .s-risk, .s-data { border-top: 0; }
+.principle { margin-bottom: 18px; }
+.principle b { color: var(--accent); }
+.warn h3 { color: var(--risk); }
+.list li::before { width: 5px; height: 5px; border-radius: 50%; }
+.agent { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; margin-bottom: 18px; }
+.agent-h { background: none; padding: 16px 18px 10px; }
+.agent dl > div { padding: 12px 18px; }
+.call { color: var(--text); }
+table { border: 0; background: none; }
+th { background: none; border-top: 0; border-bottom: 1px solid var(--line-strong); color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; padding: 8px 10px; }
+td { padding: 12px 10px; }
+tbody tr:first-child td { border-top: 0; }
+.loop { border: 1px solid var(--line); border-radius: 18px; background: var(--panel); padding: 10px; }
+.node rect.b { fill: var(--panel-soft); stroke: none; }
+.node:hover rect.b, .node:focus-visible rect.b { stroke: var(--accent); stroke-width: 2; }
+.node rect.hub { fill: var(--panel); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: none; }
+.a-mission, .a-build, .a-gate, .a-proof, .a-risk, .a-data { display: none; }
+.pill-r { fill: var(--panel); stroke: none; }
+.cards a { border-radius: 14px; }
+.cards a:hover { background: var(--line); }
+.bar { border: 0; background: var(--panel); border-radius: 8px; padding: 6px 10px; }
+.pr { border: 1.5px solid var(--accent); border-radius: 12px; padding: 10px; }
+.pr.bad { border-color: var(--risk); }
+.stackpic .box { background: var(--panel-soft); }
+.pager a { color: var(--text); background: var(--panel-soft); padding: 8px 14px; border-radius: 999px; font-weight: 500; }
+.pager a:hover { background: var(--line); }
+@media (max-width: 620px) { h1 { font-size: 30px; } h2 { font-size: 24px; } }
+
+/* ---- Sidebar layout: the left column stays, the right column scrolls ---- */
+.wrap.shell { max-width: 1320px; display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 44px; align-items: start; }
+.content { min-width: 0; }
+.side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; max-height: calc(100vh - 40px); overflow-y: auto; padding-right: 4px; }
+.side-title { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; margin: 4px 12px 12px; }
+.side-h { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin: 18px 12px 6px; }
+#nav { display: grid; gap: 2px; }
+#nav a { display: flex; align-items: baseline; gap: 8px; padding: 8px 12px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 13.5px; font-weight: 500; }
+#nav a:hover { background: var(--panel-soft); }
+#nav a[aria-current] { background: var(--text); color: var(--bg); }
+#nav .num { width: 16px; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+#nav .who { margin-left: auto; font-size: 9.5px; font-weight: 600; letter-spacing: .08em; color: var(--faint); white-space: nowrap; }
+#nav a[aria-current] .num, #nav a[aria-current] .who { color: inherit; opacity: .7; }
+.view { scroll-margin-top: 20px; }
+.view + .view { margin-top: 64px; padding-top: 8px; border-top: 1px solid var(--line); }
+.view h2 { margin-top: 32px; }
+.top { padding: 4px 0 8px; }
+.totop { margin-top: 28px; }
+.totop a { display: inline-block; color: var(--text); background: var(--panel-soft); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; text-decoration: none; }
+.totop a:hover { background: var(--line); }
+@media (max-width: 940px) {
+  .wrap.shell { display: block; }
+  .side { top: env(safe-area-inset-top, 0px); max-height: none; overflow-x: auto; overflow-y: hidden; z-index: 5; background: var(--bg); padding: 10px 0; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .side-title, .side-h, .side-gh, #nav .who { display: none; }
+  #nav { display: flex; gap: 6px; width: max-content; }
+  #nav a { background: var(--panel-soft); border-radius: 999px; padding: 7px 12px; white-space: nowrap; gap: 5px; }
+  #nav .num { width: auto; }
+  .view { scroll-margin-top: 72px; }
+}
+
+/* ---- the two flows ---- */
+.zone-x { fill: none; stroke: var(--line-strong); stroke-width: 1.4; stroke-dasharray: 6 5; }
+.zone-mc { fill: none; stroke: var(--accent); stroke-width: 1.4; }
+.zone-l { font-size: 10.5px; font-weight: 700; letter-spacing: .09em; fill: var(--muted); }
+.zone-l.mc { fill: var(--accent); }
+.node rect.hub { stroke: var(--line-strong); }
+.flowtag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 999px; padding: 3px 10px; margin: 0 0 12px; }
+.flowtag.mc { color: var(--accent); border: 1px solid var(--accent); }
+.box > .flowtag { margin-bottom: 10px; }
+
+/* ---- playbook additions ---- */
+.side-gh { margin: -6px 12px 10px; font-size: 12.5px; }
+.side-gh a { color: var(--accent); text-decoration: none; }
+.side-gh a:hover { text-decoration: underline; }
+pre.cmd { margin: 8px 0 0; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.55; overflow-x: auto; white-space: pre; }
+.view > pre.cmd { background: var(--panel-soft); border: 0; }
+.ring { fill: none; stroke: var(--line-strong); stroke-width: 1.4; }
+.ring.core { stroke: var(--accent); stroke-width: 1.8; }
+.ring.side { stroke-dasharray: 6 5; }
+.band { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 6 5; }
+table.mini { min-width: 0; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.warn-t { color: var(--gate); }
+.bad-t { color: var(--risk); }
+.ccm { border: 1px solid var(--line); border-radius: 18px; padding: 18px; background: var(--bg); display: grid; gap: 12px; }
+.ccm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ccm-head b { font-size: 20px; letter-spacing: -0.02em; }
+.ccm-note { font-size: 11.5px; font-weight: 600; color: var(--gate); border: 1px solid var(--gate); border-radius: 999px; padding: 2px 10px; }
+.ccm-take { color: var(--muted); font-size: 14px; max-width: 75ch; }
+.ccm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.ccm-tiles > div { background: var(--panel-soft); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; min-width: 0; }
+.ccm-tiles span { font-size: 12px; color: var(--muted); }
+.ccm-tiles b { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ccm-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 760px) { .ccm-row { grid-template-columns: 1fr; } }
+.ccm-card { background: var(--panel-soft); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+.ccm-card table td, .ccm-card table th { padding: 7px 8px; }
+.ccm-card td:first-child { white-space: nowrap; }
+.ccm-bars { display: grid; gap: 8px; margin-top: 4px; }
+.ccm-bar { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 44px; gap: 10px; align-items: center; font-size: 12px; }
+.ccm-bar span { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ccm-bar i { display: flex; height: 14px; background: var(--panel); border-radius: 4px; overflow: hidden; }
+.ccm-bar em { background: var(--accent); }
+.ccm-bar u { background: var(--line-strong); }
+.ccm-bar small { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.ccm-legend { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+.ccm-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: -1px; }
+.ccm-legend .sw:first-child { margin-left: 0; }
+@media (max-width: 1000px) { .g5.parts { grid-template-columns: 1fr; } }
+.sw.ok { background: var(--accent); } .sw.no { background: var(--line-strong); }
+.ccm-pill { font-size: 11.5px; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px; }
+</style>
+
+<div class="wrap shell">
+  <aside class="side" aria-label="Sections">
+    <p class="side-title">Jay's AI Playbook</p>
+    <p class="side-gh"><a href="https://github.com/mjayanth/ai-playbook">Agents and code on GitHub ↗</a></p>
+    <nav id="nav">
+      <a href="#overview"><span class="nm">Overview</span></a>
+      <a href="#loops"><span class="nm">Loop execution</span></a>
+      <p class="side-h">Cross-functional flow</p>
+      <a href="#collect"><span class="num">1</span><span class="nm">Collect</span></a>
+      <a href="#prioritize"><span class="num">2</span><span class="nm">Prioritize</span></a>
+      <a href="#review"><span class="num">3</span><span class="nm">Review</span></a>
+      <p class="side-h">Mission Control flow</p>
+      <a href="#pick"><span class="num">4</span><span class="nm">Pick</span></a>
+      <a href="#spec"><span class="num">5</span><span class="nm">Specify</span></a>
+      <a href="#plan"><span class="num">6</span><span class="nm">Plan</span></a>
+      <a href="#build"><span class="num">7</span><span class="nm">Build</span></a>
+      <a href="#verify"><span class="num">8</span><span class="nm">Verify</span></a>
+      <a href="#ship"><span class="num">9</span><span class="nm">Ship</span></a>
+      <a href="#observe"><span class="num">10</span><span class="nm">Observe</span></a>
+      <a href="#learn"><span class="num">11</span><span class="nm">Learn</span></a>
+      <p class="side-h">Running it</p>
+      <a href="#orchestration"><span class="nm">Agents of agents</span></a>
+      <a href="#models"><span class="nm">Models and spend</span></a>
+      <a href="#command-center"><span class="nm">Command Center</span></a>
+      <a href="#example"><span class="nm">A worked example</span></a>
+      <a href="#setup"><span class="nm">Setup</span></a>
+      <p class="side-h">Foundations</p>
+      <a href="#agents"><span class="nm">The agents</span></a>
+      <a href="#context"><span class="nm">Context</span></a>
+      <a href="#systems"><span class="nm">System of systems</span></a>
+      <a href="#principles"><span class="nm">First principles</span></a>
+    </nav>
+  </aside>
+  <div class="content">
+    <main id="main">
+  <section class="view" id="view-overview">
+    <header class="top">
+      <h1>Anyone can build. Engineering makes it scale.</h1>
+      <p class="sub">A builder can sit in any team: operations, growth, support or engineering. You do not need a computer science degree to be one. Every builder works the same way, through two loops. In the cross-functional loop, builders and stakeholders decide what matters. In the Mission Control loop, a builder picks an outcome and runs it to proof with agents. Engineering keeps the guardrails every builder shares: the agents, the gates and the context. Every step runs as a loop with an exit test, a cap and a way back, so agents can try again cheaply and nothing ships on a single guess.</p>
+    </header>
+    <figure>
+      <div class="loop scroll">
+        <svg viewBox="0 0 1080 710" role="img" aria-label="Two flows, each a loop. The cross-functional flow runs Collect, Prioritize, Review and back to Collect, worked by builders with stakeholders. The Mission Control flow runs Pick, Specify, Plan, Build, Verify, Ship, Observe and Learn, run by builders. Prioritize hands the ranked pool to Pick. Learn loops back to Collect with new work and sends results to Review. Prioritize takes doubts back from Pick. A shared context store sits in the middle. Build contains three inner loops. Verify can send work back to Build. Production, users, stakeholders and builders feed the loops from outside.">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+          </defs>
+
+          <!-- the two flows -->
+          <rect class="zone-x" rx="16" x="38" y="4" width="399" height="292"/>
+          <path class="zone-mc" d="M464,88 H1036 a16,16 0 0 1 16,16 V624 a16,16 0 0 1 -16,16 H54 a16,16 0 0 1 -16,-16 V322 a16,16 0 0 1 16,-16 H432 a16,16 0 0 0 16,-16 V104 a16,16 0 0 1 16,-16 z"/>
+          <text class="zone-l" x="426" y="26" text-anchor="end">CROSS-FUNCTIONAL FLOW</text>
+          <text class="al" x="426" y="42" text-anchor="end">builders with stakeholders</text>
+          <text class="zone-l mc" x="1040" y="106" text-anchor="end">MISSION CONTROL FLOW · run by builders</text>
+
+          <!-- always open -->
+          <g class="ext"><rect rx="12" x="50" y="14" width="226" height="46"/></g>
+          <text class="intake-t" x="64" y="33">Always open</text>
+          <text class="al" x="64" y="50">big rocks · goals · ops · requests</text>
+          <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#ah)"><line x1="135" y1="60" x2="135" y2="128"/></g>
+          <text class="al" x="145" y="98">everything</text>
+
+          <!-- the loops -->
+          <g fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#ah)">
+            <line x1="220" y1="166" x2="253" y2="166"/>
+            <line x1="425" y1="166" x2="458" y2="166"/>
+            <line x1="630" y1="166" x2="663" y2="166"/>
+            <line x1="835" y1="166" x2="868" y2="166"/>
+            <line x1="955" y1="202" x2="955" y2="448"/>
+            <line x1="730" y1="535" x2="672" y2="535"/>
+            <line x1="500" y1="535" x2="452" y2="535"/>
+            <line x1="280" y1="535" x2="232" y2="535"/>
+            <line x1="140" y1="499" x2="140" y2="429"/>
+            <line x1="100" y1="355" x2="100" y2="204"/>
+            <line x1="205" y1="355" x2="205" y2="288"/>
+            <line x1="300" y1="202" x2="282" y2="224"/>
+            <path d="M170,256 C138,256 150,232 150,206"/>
+            <path d="M585,499 C585,412 770,386 800,448" stroke-dasharray="4 3"/>
+            <path d="M520,202 C520,240 360,240 360,205" stroke-dasharray="4 3"/>
+          </g>
+          <text class="al" x="237" y="122" text-anchor="middle">outcomes</text>
+          <text class="al" x="442" y="122" text-anchor="middle">ranked pool</text>
+          <text class="al" x="647" y="122" text-anchor="middle">picked</text>
+          <text class="al" x="852" y="122" text-anchor="middle">spec, arch, evals</text>
+          <text class="al" x="440" y="250" text-anchor="middle">doubts</text>
+          <text class="al" x="176" y="219">changes</text>
+          <text class="al" x="108" y="336">new work</text>
+          <text class="al" x="213" y="336">results</text>
+          <text class="al" x="945" y="330" text-anchor="end">stacked tasks</text>
+          <text class="al" x="701" y="526" text-anchor="middle">one PR</text>
+          <text class="al" x="476" y="526" text-anchor="middle">verdict</text>
+          <text class="al" x="256" y="526" text-anchor="middle">release</text>
+          <text class="al" x="150" y="468">telemetry</text>
+          <text class="al" x="672" y="412" text-anchor="middle">revise</text>
+
+          <!-- context hub -->
+          <a class="node" href="#context"><rect class="b hub" rx="12" x="285" y="346" width="275" height="118"/><text class="nt" x="301" y="378">Context</text><text class="ns" x="301" y="401">Company Graph RAG · Git RAG</text><text class="ns" x="301" y="422">Every agent reads the latest</text><text class="ns" x="301" y="440">and writes back when it finishes</text></a>
+
+          <!-- outside feedback -->
+          <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#ah)">
+            <line x1="140" y1="650" x2="140" y2="573"/>
+            <line x1="330" y1="650" x2="226" y2="574"/>
+            <line x1="585" y1="650" x2="585" y2="573"/>
+          </g>
+          <text class="al" x="150" y="616">events, errors, cost</text>
+          <text class="al" x="296" y="612">reports, overrides</text>
+          <text class="al" x="595" y="616">hard gates</text>
+          <g class="ext">
+            <rect rx="12" x="50" y="650" width="180" height="44"/><text x="140" y="677" text-anchor="middle">Production runtime</text>
+            <rect rx="12" x="280" y="650" width="170" height="44"/><text x="365" y="677" text-anchor="middle">Users, stakeholders</text>
+            <rect rx="12" x="500" y="650" width="170" height="44"/><text x="585" y="677" text-anchor="middle">Builders</text>
+          </g>
+
+          <!-- steps -->
+          <a class="node" href="#collect"><rect class="b" rx="12" x="50" y="130" width="170" height="72"/><text class="nt" x="66" y="163">1 · Collect</text><text class="ns" x="66" y="183">Everything that needs doing</text></a>
+          <a class="node" href="#prioritize"><rect class="b" rx="12" x="255" y="130" width="170" height="72"/><text class="nt" x="271" y="163">2 · Prioritize</text><text class="ns" x="271" y="183">Always running</text></a>
+          <a class="node" href="#review"><rect class="b" rx="12" x="170" y="226" width="170" height="60"/><text class="nt" x="186" y="252">3 · Review</text><text class="ns" x="186" y="271">Results against goals</text></a>
+          <a class="node" href="#pick"><rect class="b" rx="12" x="460" y="130" width="170" height="72"/><text class="nt" x="476" y="163">4 · Pick</text><text class="ns" x="476" y="183">Builder picks, sweep runs</text></a>
+          <a class="node" href="#spec"><rect class="b" rx="12" x="665" y="130" width="170" height="72"/><text class="nt" x="681" y="163">5 · Specify</text><text class="ns" x="681" y="183">Spec, architecture, evals</text></a>
+          <a class="node" href="#plan"><rect class="b" rx="12" x="870" y="130" width="170" height="72"/><text class="nt" x="886" y="163">6 · Plan</text><text class="ns" x="886" y="183">Writes and stacks tasks</text></a>
+          <a class="node" href="#verify"><rect class="b" rx="12" x="500" y="499" width="170" height="72"/><text class="nt" x="516" y="532">8 · Verify</text><text class="ns" x="516" y="552">Judged by others</text></a>
+          <a class="node" href="#ship"><rect class="b" rx="12" x="280" y="499" width="170" height="72"/><text class="nt" x="296" y="532">9 · Ship</text><text class="ns" x="296" y="552">Deployed and proven</text></a>
+          <a class="node" href="#observe"><rect class="b" rx="12" x="50" y="499" width="180" height="72"/><text class="nt" x="66" y="532">10 · Observe</text><text class="ns" x="66" y="552">Traces and scoreboard</text></a>
+          <a class="node" href="#learn"><rect class="b" rx="12" x="50" y="355" width="190" height="72"/><text class="nt" x="66" y="388">11 · Learn</text><text class="ns" x="66" y="408">Failures become checks</text></a>
+          <a class="node" href="#build"><rect class="b" rx="12" x="730" y="450" width="260" height="170"/><text class="nt" x="746" y="482">7 · Build</text><text class="ns" x="826" y="482">inner loops</text>
+            <rect class="pill-r" rx="8" x="746" y="498" width="228" height="30"/><text class="pill-t" x="758" y="518">↻  test, fix · seconds</text>
+            <rect class="pill-r" rx="8" x="746" y="536" width="228" height="30"/><text class="pill-t" x="758" y="556">↻  task on task · one branch</text>
+            <rect class="pill-r" rx="8" x="746" y="574" width="228" height="30"/><text class="pill-t" x="758" y="594">↻  preflight · whole lane</text>
+          </a>
+        </svg>
+      </div>
+      <figcaption>The dashed outline is the cross-functional flow, where builders work with stakeholders. It is a loop of its own: Collect, Prioritize, Review, and back to Collect. The solid outline is the Mission Control flow, which builders run themselves. Learn closes that loop in two ways: new work goes back to Collect, and results go to Review. Dashed curves are the return paths for doubts and for revisions. Select any step to open it.</figcaption>
+    </figure>
+
+    <p class="label">What "anyone can build" authorizes</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Decision</th><th>Who holds it</th></tr></thead>
+      <tbody>
+        <tr><td>What is worth doing, and in what order</td><td>Stakeholders, through Prioritize.</td></tr>
+        <tr><td>The outcome, and running it through Mission Control</td><td>The builder, from any team.</td></tr>
+        <tr><td>The production service a change touches</td><td>A named service owner in engineering. Every service has one.</td></tr>
+        <tr><td>Access to a repository or to data</td><td>The service owner grants it. Access covers one lane and expires when the lane closes.</td></tr>
+        <tr><td>The risk tier</td><td>The builder proposes it. The service owner confirms it, and can raise it.</td></tr>
+        <tr><td>Merge and release</td><td>The builder merges. During the pilot, a named human reviewer signs off on a low-risk change first; after calibration a clear verdict is enough. Medium needs the service owner's approval. High also needs the hard-gate owner. No agent merges.</td></tr>
+        <tr><td>Rollback</td><td>The builder or the service owner can order it at any time. The service owner's call is final.</td></tr>
+        <tr><td>Pausing all work in flight</td><td>The incident lead.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="box"><h3>What a builder outside engineering can do alone</h3><p class="txt">Own an outcome, run every step, and merge a low-risk change into a service they have been granted, once it is cleared. During the pilot, clearing includes a sign-off from a named human reviewer.</p></div>
+      <div class="box"><h3>Small changes take a short path</h3><p class="txt">A reversible, low-risk, one-task fix does not need the full sequence. One Linear issue carries it. The rules are under <a href="#pick">4 Pick</a>.</p></div>
+    </div>
+
+    <p class="label">Two flows, each a loop</p>
+    <div class="grid g2">
+      <div class="box"><p class="flowtag">Cross-functional flow</p><h3>Steps 1 to 3: decide what matters, and check it was right</h3><p class="txt">Builders work with stakeholders from every function to collect what the company needs done, keep it ranked, and review the results against the goals. It lives in Linear and the prioritization pipeline. People make the decisions here, and the Collect, Prioritize and Review agents keep the list, the pipeline and the review pack in order.</p></div>
+      <div class="box"><p class="flowtag mc">Mission Control flow</p><h3>Steps 4 to 11: get it built and proven</h3><p class="txt">A builder picks an outcome and runs it through Mission Control with the agents: specify, plan, build, verify, ship, observe, learn. Builders run Mission Control themselves. No separate team operates it.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="box"><h3>Into Mission Control</h3><p class="txt">The ranked pool. A builder picks from the top and starts the run.</p></div>
+      <div class="box"><h3>Back to the cross-functional flow</h3><ul class="list"><li>Doubts and priority questions from Pick.</li><li>An outcome that missed its target.</li><li>New work from Learn, straight into Collect.</li><li>Results from Learn, into Review.</li></ul></div>
+      <div class="box"><h3>Where stakeholders appear inside Mission Control</h3><p class="txt">Only at hard gates, and when deciding what to do about a missed target. Everything else is the builder and the agents.</p></div>
+    </div>
+
+    <p class="label">Cross-functional flow · builders with stakeholders</p>
+    <div class="grid g3 cards">
+      <a class="box s-mission" href="#collect"><span class="n">1 · COLLECT</span><h3>Everything the company needs done</h3><p class="txt">One list of big rocks, goals, operations bottlenecks and requests, broken down into outcomes.</p></a>
+      <a class="box s-gate" href="#prioritize"><span class="n">2 · PRIORITIZE</span><h3>Keeps the pool ranked, all the time</h3><p class="txt">A cross-functional pipeline that new outcomes and doubts enter at any moment.</p></a>
+      <a class="box s-proof" href="#review"><span class="n">3 · REVIEW</span><h3>Checks results against the goals</h3><p class="txt">Stakeholders and builders look at what shipped, what missed and what is stuck. Every decision goes back into Collect.</p></a>
+    </div>
+
+    <p class="label">Mission Control flow · run by builders</p>
+    <div class="grid g4 cards">
+      <a class="box s-data" href="#pick"><span class="n">4 · PICK</span><h3>Sweeps what the builder picked</h3><p class="txt">A builder picks from the top of the pool in Linear. Mission Control shows who has what.</p></a>
+      <a class="box s-mission" href="#spec"><span class="n">5 · SPECIFY</span><h3>Writes the spec, the architecture and the evals</h3><p class="txt">Evals do the job of a PRD, for the outcome and for each task. The builder edits and approves.</p></a>
+      <a class="box s-gate" href="#plan"><span class="n">6 · PLAN</span><h3>Writes the tasks and stacks them</h3><p class="txt">Stacked tasks in one lane ship as one pull request, sized so it can be reviewed and rolled back.</p></a>
+      <a class="box s-build" href="#build"><span class="n">7 · BUILD</span><h3>Builds one lane in three loops</h3><p class="txt">Test and fix, task on task, then a preflight of the whole lane.</p></a>
+      <a class="box s-risk" href="#verify"><span class="n">8 · VERIFY</span><h3>Judges work it did not build</h3><p class="txt">A panel of judge agents, a decision card, and hard gates the builder holds.</p></a>
+      <a class="box s-proof" href="#ship"><span class="n">9 · SHIP</span><h3>Proves the change is running</h3><p class="txt">Released when the exact commit is healthy and smoke-tested. Closed when the outcome has been measured.</p></a>
+      <a class="box s-data" href="#observe"><span class="n">10 · OBSERVE</span><h3>Records every run</h3><p class="txt">Five levels of record and a scoreboard on the whole system.</p></a>
+      <a class="box s-proof" href="#learn"><span class="n">11 · LEARN</span><h3>Turns failures into checks</h3><p class="txt">Classify the cause, add the case, fix the layer that failed, rerun everything.</p></a>
+    </div>
+
+    <p class="label">Running the playbook</p>
+    <div class="grid g3 cards">
+      <a class="box" href="#loops"><h3>Loop execution</h3><p class="txt">Seven nested loops, each with an exit test, a cap and a way back.</p></a>
+      <a class="box" href="#orchestration"><h3>Agents of agents</h3><p class="txt">Mission Control dispatches parent agents in Paradev; each starts only the sub-agents its contract names.</p></a>
+      <a class="box" href="#models"><h3>Models and spend</h3><p class="txt">Any vendor in any seat, ranked by a bake-off and chosen per run within a $5 budget per outcome.</p></a>
+      <a class="box" href="#command-center"><h3>Command Center</h3><p class="txt">Every run, pass and dollar on one page.</p></a>
+      <a class="box" href="#example"><h3>A worked example</h3><p class="txt">One outcome from start to Released, run by run.</p></a>
+      <a class="box" href="#setup"><h3>Setup</h3><p class="txt">The plugin, Paradev, the locks that matter, and the first pilot.</p></a>
+    </div>
+
+    <p class="label">What holds it together</p>
+    <div class="grid g4 cards">
+      <a class="box" href="#agents"><h3>The agents</h3><p class="txt">Mission Control and fifteen agents, all with one structure, none tied to a model.</p></a>
+      <a class="box" href="#context"><h3>Context</h3><p class="txt">Company Graph RAG and Git RAG. Read the latest, write back every time.</p></a>
+      <a class="box" href="#systems"><h3>System of systems</h3><p class="txt">Six systems, each owning one kind of truth, joined by written contracts.</p></a>
+      <a class="box" href="#principles"><h3>First principles</h3><p class="txt">The facts about agents and software that each rule is derived from.</p></a>
+    </div>
+  </section>
+
+  <section class="view" id="view-loops">
+    <h2>Loop execution</h2>
+    <p class="lede">Everything in this playbook runs as a loop. A loop takes work in, does one bounded thing, checks the result against evidence, and either exits or goes round again. Every loop has a cap, so none can spin forever, and a way back, so nothing that fails is lost. Loops nest: a test-and-fix loop runs inside a task, tasks run inside a lane, lanes run inside an outcome, and outcomes run inside the company's own loop.</p>
+    <div class="principle"><b>First principle</b><p>An agent is not reliable on one try, but it is cheap to try again. A loop with a real exit test turns an unreliable step into a reliable result.</p><span>So: no step is a straight line. Each one is a loop with an exit test someone else can check, a cap on attempts, time and money, and a named place to go when the cap is hit.</span></div>
+
+    <figure>
+      <div class="loop scroll">
+        <svg class="nest" viewBox="0 0 1040 470" role="img" aria-label="Five nested loops. The company loop of Collect, Prioritize and Review runs weekly and contains the outcome loop from Pick to Learn, which runs over days. Inside it the lane loop of build, verify and revise runs over hours. Inside that the task loop runs once per task, and inside that the test and fix loop runs in seconds to minutes. Beside them the allocation loop picks a model for every dispatch and the learning loop turns every failure into a check.">
+          <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+          <rect class="ring" rx="22" x="20" y="16" width="680" height="438"/>
+          <rect class="ring" rx="20" x="52" y="78" width="616" height="356"/>
+          <rect class="ring" rx="18" x="84" y="140" width="552" height="274"/>
+          <rect class="ring" rx="16" x="116" y="202" width="488" height="192"/>
+          <rect class="ring core" rx="14" x="148" y="264" width="424" height="110"/>
+          <text class="nt" x="40" y="44">Company loop</text><text class="ns" x="40" y="64">Collect → Prioritize → Review · weekly · builders with stakeholders</text>
+          <text class="nt" x="72" y="106">Outcome loop</text><text class="ns" x="72" y="126">Pick → Specify → Plan → Build → Verify → Ship → Observe → Learn · days</text>
+          <text class="nt" x="104" y="168">Lane loop</text><text class="ns" x="104" y="188">build → verify → revise · hours · at most three rounds</text>
+          <text class="nt" x="136" y="230">Task loop</text><text class="ns" x="136" y="250">task on task, one branch · every earlier case stays green</text>
+          <text class="nt" x="168" y="294">Test and fix loop</text><text class="ns" x="168" y="314">one implementer · seconds to minutes</text>
+          <text class="ns" x="168" y="334">exits when this task's golden case passes</text>
+          <text class="ns" x="168" y="354">three attempts, then stop and ask</text>
+
+          <rect class="ring side" rx="16" x="740" y="16" width="280" height="200"/>
+          <text class="nt" x="760" y="46">Allocation loop</text>
+          <text class="ns" x="760" y="68">Runs before every dispatch</text>
+          <text class="ns" x="760" y="94">1 · Which seat, which risk tier?</text>
+          <text class="ns" x="760" y="114">2 · Cheapest model that clears the bar</text>
+          <text class="ns" x="760" y="134">3 · Project cost against budget left</text>
+          <text class="ns" x="760" y="154">4 · Allocate, or pause for the builder</text>
+          <text class="ns" x="760" y="186">Never below the risk floor to fit a budget</text>
+
+          <rect class="ring side" rx="16" x="740" y="254" width="280" height="200"/>
+          <text class="nt" x="760" y="284">Learning loop</text>
+          <text class="ns" x="760" y="306">Runs on every failure</text>
+          <text class="ns" x="760" y="332">1 · Catch: a fail, an override, a defect</text>
+          <text class="ns" x="760" y="352">2 · Classify the layer that let it through</text>
+          <text class="ns" x="760" y="372">3 · Add a golden case or a check</text>
+          <text class="ns" x="760" y="392">4 · Rerun everything; promote if it recurs</text>
+          <text class="ns" x="760" y="424">Every later loop runs the new check</text>
+
+          <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#ah2)">
+            <line x1="702" y1="116" x2="738" y2="116"/>
+            <line x1="738" y1="354" x2="702" y2="354"/>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Each ring exits only on evidence its own agents cannot fake, and only an outer ring can change what an inner ring is aiming at. The two loops on the right serve every ring: allocation before any agent starts, learning after anything fails.</figcaption>
+    </figure>
+
+    <p class="label">Every loop has the same five parts</p>
+    <div class="grid g5 parts">
+      <div class="box"><h3>Entry</h3><p class="txt">What starts it, and the written input it gets: an outcome, a packet, a task.</p></div>
+      <div class="box"><h3>Body</h3><p class="txt">One bounded job, done by one agent or one pod.</p></div>
+      <div class="box"><h3>Exit test</h3><p class="txt">Evidence a different party can check: a passing case, a verdict, a deploy record.</p></div>
+      <div class="box"><h3>Cap</h3><p class="txt">Attempts, time and money. Hitting a cap is a result to report, not a failure to hide.</p></div>
+      <div class="box"><h3>Way back</h3><p class="txt">Where the work goes when the cap is hit, and who decides next.</p></div>
+    </div>
+
+    <p class="label">The loops, with their exits and caps</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Loop</th><th>Run by</th><th>Cycle</th><th>Exits when</th><th>Cap</th><th>When the cap is hit</th></tr></thead>
+      <tbody>
+        <tr><td>Company</td><td>Builders and stakeholders</td><td>Weekly</td><td>The review has re-ranked the pool and recorded its decisions</td><td>One review per week</td><td>Undecided items carry to the next review, with a named owner</td></tr>
+        <tr><td>Outcome</td><td>The builder, through Mission Control</td><td>Days</td><td>Released, then the outcome is measured against its target</td><td>$5 per outcome, all seats and retries</td><td>The allocator pauses and the builder decides</td></tr>
+        <tr><td>Lane</td><td>Build pod and Verify panel</td><td>Hours</td><td>A clear verdict on the reviewed commit</td><td>Three review rounds</td><td>The Plan agent regroups the lane</td></tr>
+        <tr><td>Task</td><td>Build pod</td><td>Per task</td><td>The new case passes and every earlier one still does</td><td>One regression fix before the next task</td><td>The pod stops and reports</td></tr>
+        <tr><td>Test and fix</td><td>One implementer</td><td>Seconds to minutes</td><td>This task's golden case passes</td><td>Three attempts</td><td>Stop and ask: the spec may be wrong</td></tr>
+        <tr><td>Allocation</td><td>The allocator, with the Spend agent</td><td>Every dispatch</td><td>A model is chosen within the risk floor and the budget left</td><td>The budget</td><td>Pause; never downgrade below the floor</td></tr>
+        <tr><td>Learning</td><td>The Learn agent</td><td>Every failure</td><td>A case or check exists and the whole suite has rerun</td><td>Same day for a repeat failure</td><td>A recurring failure becomes a ratified rule</td></tr>
+      </tbody>
+    </table></div>
+
+    <p class="label">How many loops run at once</p>
+    <div class="grid g3">
+      <div class="box"><h3>One workspace per outcome</h3><p class="txt">Every outcome loop runs in its own Paradev workspace, on its own branch. Ten outcomes are ten loops, not one queue.</p></div>
+      <div class="box"><h3>Stack, don't lock</h3><p class="txt">Overlapping work is found at Plan and stacked into one lane and one pull request. Nothing waits on a file lock.</p></div>
+      <div class="box"><h3>People sit at the exits</h3><p class="txt">Agents loop in minutes; people review in hours. So people stand only at the exits of the outer loops: Gate 1, merge, and hard gates.</p></div>
+    </div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-collect">
+    <h2>1 · Collect</h2>
+    <p class="flowtag">Cross-functional flow · builders with stakeholders</p>
+    <p class="lede">Collect is the one company-wide list of everything that needs to be done: big rocks, goals, operations bottlenecks, requests and lessons. The builder works it first as a product manager, with stakeholders, breaking each item down until it is an outcome. Each outcome goes into Linear unassigned and enters the prioritization pipeline.</p>
+    <div class="agent"><div class="agent-h"><span class="call">Collect agent</span><span class="txt">Keeps the company-wide list and helps break items into outcomes.</span></div><dl><div><dt>Reads</dt><dd>The year's big rocks, the goals, stakeholder input, and related outcomes and decisions from the company graph.</dd></div><div><dt>Does</dt><dd>Drafts the breakdown with the builder, asks the five questions of each piece, and marks every assumption.</dd></div><div><dt>Produces</dt><dd>Outcomes in Linear, each with a risk tier, unassigned.</dd></div><div><dt>May not</dt><dd>Rank the backlog, assign an outcome, or propose a design.</dd></div><div><dt>Hands to</dt><dd>The Prioritize agent, which adds each outcome to the prioritization pipeline.</dd></div><div><dt>Writes back</dt><dd>Each outcome, its parent goal and its assumptions.</dd></div></dl></div>
+    <div class="principle"><b>First principle</b><p>A yearly goal is too large for an agent to act on and too vague for anyone to judge.</p><span>So: Builders and stakeholders break each big rock down until every piece is an outcome someone can observe. Ranking happens next, in the pipeline.</span></div>
+    <p class="label">From a big rock to a task</p>
+    <div class="flow f6">
+      <div class="step"><i>YEAR</i><b>Big rock</b><span>A few per year, agreed with stakeholders.</span></div>
+      <div class="step"><i>QUARTER</i><b>Goal</b><span>What must be true by a date, in a form that can be measured.</span></div>
+      <div class="step"><i>WEEKS</i><b>Outcome</b><span>One functional improvement someone can see working.</span></div>
+      <div class="step"><i>ON SPECIFY</i><b>Spec and evals</b><span>The spec, the architecture and the golden dataset.</span></div>
+      <div class="step"><i>ON GROUP</i><b>Tasks</b><span>Typically 10 to 20, written by the Plan agent. A small fix can be one.</span></div>
+      <div class="step"><i>ON SHIP</i><b>Evidence</b><span>What proved it. It rolls back up to the goal.</span></div>
+    </div>
+    <p class="label">Who adds to it</p>
+    <div class="grid g3">
+      <div class="box s-mission"><h3>The builder</h3><p class="txt">Owns the breakdown. A builder can come from any team and does the product work, the technical work and the orchestration of agents. The product work comes first.</p></div>
+      <div class="box s-gate"><h3>Stakeholders</h3><p class="txt">Agree the big rocks and goals, say what must be true, and name what cannot be undone.</p></div>
+      <div class="box s-data"><h3>What feeds it</h3><ul class="list"><li>Operations: manual steps, queues and hand fixes that slow the business.</li><li>Users: reports, overrides, complaints.</li><li>The Observe agent: errors, cost, escaped defects.</li><li>The Learn agent: lessons from the last missions.</li></ul></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="box soft"><h3>Collected here, ranked next</h3><p class="txt">The Collect agent does not rank. Every new outcome goes straight into the prioritization pipeline, which is the only place order is decided.</p></div>
+      <div class="box soft"><h3>An operations bottleneck is collected like any other item</h3><p class="txt">Name who is stuck, the manual workaround running today, and what it costs in hours or queue length. The outcome is that the workaround is no longer needed.</p></div>
+    </div>
+    <p class="label">Five questions, asked in order</p>
+    <div class="grid g3">
+      <div class="box s-mission"><h3>1. What is actually true?</h3><p class="txt">Separate what was observed from what was assumed. Mark every assumption.</p></div>
+      <div class="box s-mission"><h3>2. What must be true for this to work?</h3><p class="txt">State the end condition in a way someone could see or measure.</p></div>
+      <div class="box s-mission"><h3>3. What is the smallest change that makes it true?</h3><p class="txt">If a manual step works this week, keep it and log it. The log becomes the rule.</p></div>
+      <div class="box s-proof"><h3>4. What would prove it?</h3><p class="txt">Name the cases now, and the measure with its baseline, its target and the window it will be measured over. That is the start of the eval.</p></div>
+      <div class="box s-risk"><h3>5. What cannot be undone?</h3><p class="txt">Reversibility and reach set the risk tier and who must approve.</p></div>
+      <div class="box soft"><h3>A good outcome</h3><ul class="list"><li>Is a functional improvement someone can see working.</li><li>Is one coherent change that can be reviewed and rolled back as a unit.</li><li>Ships as one pull request by default.</li><li>Is typically 10 to 20 tasks. A small fix can be one.</li></ul></div>
+    </div>
+    <p class="label">Risk tier, by reversibility and blast radius</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Tier</th><th>Looks like</th><th>Who decides</th></tr></thead>
+      <tbody>
+        <tr><td>Low</td><td>Reversible, no outside writes, small scope, clear tests</td><td>Mission Control may route it</td></tr>
+        <tr><td>Medium</td><td>User-facing wording or behaviour, new data read, reversible config</td><td>The builder approves the plan; the service owner approves the merge</td></tr>
+        <tr><td>High</td><td>Hard to reverse, migration, privacy, legal, outside write, any hard-gate topic</td><td>The builder, the service owner and the hard-gate owner approve, before build and at merge</td></tr>
+      </tbody>
+    </table></div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-prioritize">
+    <h2>2 · Prioritize</h2>
+    <p class="flowtag">Cross-functional flow · builders with stakeholders</p>
+    <p class="lede">Prioritization never stops. New outcomes enter the cross-functional pipeline as soon as they are broken down, and the stakeholders re-rank the pool whenever something changes.</p>
+    <div class="agent"><div class="agent-h"><span class="call">Prioritize agent</span><span class="txt">Keeps the pipeline moving and the pool in order.</span></div><dl><div><dt>Reads</dt><dd>New outcomes from the Collect agent, doubts from the Pick agent, the Observe agent on queues and cost, and dates already committed.</dd></div><div><dt>Does</dt><dd>Frames each item with its options, what it blocks and who is stuck, collects each function's view, and keeps the pool in the order the stakeholders decided.</dd></div><div><dt>Produces</dt><dd>The ranked pool builders pick from, and a decision record for every change in order.</dd></div><div><dt>May not</dt><dd>Decide the order, drop an item, or move one without a recorded decision.</dd></div><div><dt>Hands to</dt><dd>The stakeholders to decide; the ranked pool to builders.</dd></div><div><dt>Writes back</dt><dd>Each decision, its reason and who made it.</dd></div></dl></div>
+    <div class="principle"><b>First principle</b><p>Priorities change every week. A customer escalates, an operations queue backs up, a date moves.</p><span>So: The pipeline runs all the time and anything can enter it at any moment. Builders always pick from the current order.</span></div>
+    <p class="label">What enters, at any time</p>
+    <div class="grid g4">
+      <div class="box s-mission"><h3>New outcomes</h3><p class="txt">Everything in Collect that has been broken down into an outcome.</p></div>
+      <div class="box s-gate"><h3>Operations bottlenecks</h3><p class="txt">Work that removes a manual step or a queue. It competes in the same pipeline as product work.</p></div>
+      <div class="box s-data"><h3>Doubts from the sweep</h3><p class="txt">Anything the Pick agent could not settle, and two outcomes that want the same files or the same date.</p></div>
+      <div class="box s-risk"><h3>Changes outside</h3><p class="txt">A date moves, a commitment is made, production starts failing.</p></div>
+    </div>
+    <p class="label">The cross-functional prioritization pipeline</p>
+    <div class="flow f6">
+      <div class="step"><i>1</i><b>Added</b><span>The item enters with the reason it is here.</span></div>
+      <div class="step"><i>2</i><b>Framed</b><span>The options, what each one blocks, who is stuck, and any date that forces a choice.</span></div>
+      <div class="step"><i>3</i><b>Reviewed</b><span>Each function affected gives its view: product, operations, sales, compliance.</span></div>
+      <div class="step"><i>4</i><b>Decided</b><span>The stakeholders set the order, with the reason recorded.</span></div>
+      <div class="step"><i>5</i><b>Written back</b><span>The decision goes into the company graph, linked to the outcome.</span></div>
+      <div class="step"><i>6</i><b>Re-ranked</b><span>The pool updates at once. The next pick uses the new order.</span></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="box s-data"><h3>What stays out</h3><ul class="list"><li>Anything a golden case or the spec already answers.</li><li>Hard gates, which the builder holds.</li><li>How to build something. That is Specify.</li></ul></div>
+      <div class="box s-mission"><h3>What builders see</h3><p class="txt">The ranked pool and every item in the pipeline show on the Mission Control board, so a builder knows what to pick next and why an outcome is waiting.</p></div>
+      <div class="box s-build"><h3>Work in flight is not reshuffled</h3><p class="txt">A re-rank changes what is picked next. An outcome a builder has already started keeps going unless the stakeholders stop it by name.</p></div>
+    </div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-review">
+    <h2>3 · Review</h2>
+    <p class="flowtag">Cross-functional flow · builders with stakeholders</p>
+    <p class="lede">On a regular rhythm, builders and stakeholders look at what shipped against the goals. Whatever they decide goes back into Collect, which closes the cross-functional loop.</p>
+    <div class="agent"><div class="agent-h"><span class="call">Review agent</span><span class="txt">Prepares the review and records what was decided.</span></div><dl><div><dt>Reads</dt><dd>Outcomes verified and missed from the Ship agent, the scoreboard from the Observe agent, lessons from the Learn agent, and how long each item has waited in the pipeline.</dd></div><div><dt>Does</dt><dd>Builds the review pack: for each goal, what shipped, what hit its target, what missed, and what is stuck.</dd></div><div><dt>Produces</dt><dd>The review pack before the meeting, and afterwards each decision as a new or changed item in Collect.</dd></div><div><dt>May not</dt><dd>Change a goal, re-rank the pool, or close an outcome.</dd></div><div><dt>Hands to</dt><dd>Stakeholders and builders for the decisions; the Collect agent for the changes.</dd></div><div><dt>Writes back</dt><dd>Each decision, its reason and who made it.</dd></div></dl></div>
+    <div class="principle"><b>First principle</b><p>A ranked list records what the company intended. Only results show whether the ranking was right.</p><span>So: stakeholders and builders review results against goals on a fixed rhythm, and every decision re-enters Collect.</span></div>
+    <p class="label">What is reviewed</p>
+    <div class="grid g4">
+      <div class="box"><h3>Outcomes that hit their target</h3><p class="txt">Verified against the baseline and window agreed in Collect. Did the goal move?</p></div>
+      <div class="box"><h3>Outcomes that missed</h3><p class="txt">Released and healthy, but the measure did not move. Iterate, roll back, or close with the evidence.</p></div>
+      <div class="box"><h3>Stuck work</h3><p class="txt">Items waiting in the pipeline, blocked picks, and lanes that keep failing verification.</p></div>
+      <div class="box"><h3>The goals themselves</h3><p class="txt">Is each big rock still the right one, given what the last results showed?</p></div>
+    </div>
+    <p class="label">What comes out, and where it goes</p>
+    <div class="flow f6">
+      <div class="step"><i>1</i><b>Keep</b><span>The goal and its order stand.</span></div>
+      <div class="step"><i>2</i><b>Change a goal</b><span>Its target, date or wording is amended in Collect.</span></div>
+      <div class="step"><i>3</i><b>Add work</b><span>A new outcome enters Collect.</span></div>
+      <div class="step"><i>4</i><b>Stop work</b><span>An outcome is closed, with the reason recorded.</span></div>
+      <div class="step"><i>5</i><b>Record</b><span>The Review agent writes every decision back.</span></div>
+      <div class="step"><i>6</i><b>Loop</b><span>Collect updates, and Prioritize re-ranks.</span></div>
+    </div>
+    <p class="label">The two loops</p>
+    <div class="grid g2">
+      <div class="box"><h3>Cross-functional loop</h3><p class="txt">Collect, Prioritize, Review, and back to Collect. It turns at the pace of the review rhythm: a starting point is weekly for the pool and quarterly for the big rocks.</p></div>
+      <div class="box"><h3>Mission Control loop</h3><p class="txt">Pick through Learn, once per outcome. Learn sends new work straight to Collect and sends results to Review, so both loops end in the same place.</p></div>
+    </div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-pick">
+    <h2>4 · Pick</h2>
+    <p class="flowtag mc">Mission Control flow · run by builders</p>
+    <p class="lede">A builder picks outcomes in Linear or in Mission Control. Picking assigns the outcome to that builder in Linear, and anything unassigned is open to any builder. Builders pick from the top of the ranked pool.</p>
+    <div class="agent"><div class="agent-h"><span class="call">Pick agent</span><span class="txt">Sweeps what the builder picked.</span></div><dl><div><dt>Reads</dt><dd>The builder's picked outcomes, who holds every other outcome, blockers, and the latest context.</dd></div><div><dt>Does</dt><dd>Checks each picked outcome: is it blocked, held by someone else, colliding with work in flight, or missing context?</dd></div><div><dt>Produces</dt><dd>A ready list, and a list of doubts for the prioritization pipeline.</dd></div><div><dt>May not</dt><dd>Reorder the backlog, take an outcome assigned to another builder, or start work.</dd></div><div><dt>Hands to</dt><dd>The Spec agent and the Eval agent for the ready outcomes; Mission Control for the doubts, which it adds to the prioritization pipeline.</dd></div><div><dt>Writes back</dt><dd>What it checked and what it could not settle.</dd></div></dl></div>
+    <div class="principle"><b>First principle</b><p>Two builders on the same outcome waste both runs and collide at merge.</p><span>So: Assignment lives in one place, Linear, and Mission Control shows who has what before any agent starts.</span></div>
+    <div class="flow f6">
+      <div class="step"><i>1</i><b>Pick</b><span>A builder takes an unassigned outcome.</span></div>
+      <div class="step"><i>2</i><b>Assign</b><span>Linear records that builder as the owner, and everyone sees it.</span></div>
+      <div class="step"><i>3</i><b>Initiate</b><span>The builder starts the run from Mission Control.</span></div>
+      <div class="step"><i>4</i><b>Sweep</b><span>The Pick agent checks every picked outcome against blockers, owners and work in flight.</span></div>
+      <div class="step"><i>5</i><b>Queue</b><span>Doubts and priority questions are added to the cross-functional prioritization pipeline.</span></div>
+      <div class="step"><i>6</i><b>Go</b><span>Ready outcomes move to Specify.</span></div>
+    </div>
+    <p class="label">Who has what</p>
+    <div class="grid g3">
+      <div class="box s-data"><h3>Mission Control shows</h3><ul class="list"><li>Every outcome and the builder who holds it.</li><li>Unassigned outcomes, open for pickup.</li><li>The step each mission is at.</li><li>Gates waiting on a person.</li></ul></div>
+      <div class="box s-mission"><h3>Linear is the record</h3><p class="txt">Assignment is stored in Linear. Mission Control reads it and writes it, and keeps no second list.</p></div>
+      <div class="box s-gate"><h3>Rules of the pull</h3><ul class="list"><li>An outcome has one builder.</li><li>To take over an outcome, reassign it in Linear first.</li><li>A blocked outcome stays unassigned until the blocker clears.</li><li>Pick from the top of the pool unless a blocker rules it out.</li></ul></div>
+    </div>
+    <div class="warn" style="margin-top:12px"><h3>When in doubt, it goes back to Prioritize</h3><p class="txt">If the Pick agent is unsure, or the question is about priority, the outcome stops and Mission Control adds it to the <a href="#prioritize">prioritization pipeline</a>. An agent does not decide what matters more, and neither does one builder.</p></div>
+    <p class="label">The small-change path</p>
+    <p class="txt" style="margin-bottom:10px">Not every change needs eleven steps. The Pick agent proposes the short path when a change looks like it qualifies. The builder can choose it once the service owner has confirmed the change is low risk and the access is in place.</p>
+    <div class="flow f6">
+      <div class="step"><i>1</i><b>One issue</b><span>A single Linear issue holds the outcome, the acceptance check, the scope and the rollback.</span></div>
+      <div class="step"><i>2</i><b>Sweep and confirm</b><span>The Pick agent checks it collides with nothing in flight. The service owner confirms low risk and grants access.</span></div>
+      <div class="step"><i>3</i><b>Build</b><span>One task. The acceptance check is written as a failing test first.</span></div>
+      <div class="step"><i>4</i><b>Verify</b><span>An independent review of the pull request, on its sandbox, against the acceptance check. In the pilot, the service owner or a reviewer they name does it. After calibration, the Verify panel does.</span></div>
+      <div class="step"><i>5</i><b>Ship</b><span>The commit is deployed, healthy and smoke-tested.</span></div>
+      <div class="step"><i>6</i><b>Close, or mark Released</b><span>Link the pull request and release evidence. Close only if the outcome is proven.</span></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="box"><h3>It qualifies when</h3><ul class="list"><li>The service owner has confirmed the risk tier is low.</li><li>It can be rolled back as one unit.</li><li>It is one task.</li><li>It touches no hard-gate topic.</li></ul></div>
+      <div class="box"><h3>What it skips</h3><ul class="list"><li>A separate spec and architecture note.</li><li>A golden dataset beyond the acceptance check.</li><li>Task stacking and the blast radius table.</li></ul></div>
+      <div class="box"><h3>It returns to the full path when</h3><ul class="list"><li>The change grows past what the issue described.</li><li>A hard-gate topic appears.</li><li>Verification fails twice.</li></ul></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="box"><h3>When the issue can close at release</h3><p class="txt">If the acceptance check directly proves the fix in production, it doubles as the outcome measure. The issue closes with the release evidence.</p></div>
+      <div class="box"><h3>When it stays open</h3><p class="txt">If the outcome needs a measurement window, the issue is marked Released and the outcome check stays open until the builder has measured it.</p></div>
+    </div>
+    <p class="tiny" style="margin-top:8px">The short path never skips independent review or proof after merge. It only removes documents and hand-offs a one-task change does not need.</p>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-spec">
+    <h2>5 · Specify</h2>
+    <p class="flowtag mc">Mission Control flow · run by builders</p>
+    <p class="lede">Specify produces three things: a spec, an architecture and the evals. The evals do the job a PRD used to do. The Spec agent writes the spec and the architecture, the Eval agent builds the evals, and the builder edits all three.</p>
+    <div class="agent"><div class="agent-h"><span class="call">Spec agent</span><span class="txt">Writes the spec and the architecture.</span></div><dl><div><dt>Reads</dt><dd>The outcome, the code map from Git RAG, earlier specs, and past failures in this area.</dd></div><div><dt>Does</dt><dd>Writes the spec, the architecture, and the flow in pseudo-code.</dd></div><div><dt>Produces</dt><dd>The spec, the architecture note and the pseudo-code flow.</dd></div><div><dt>May not</dt><dd>Write production code, change the outcome, or write the evals.</dd></div><div><dt>Hands to</dt><dd>The Eval agent and the Plan agent.</dd></div><div><dt>Writes back</dt><dd>The spec and architecture versions, linked to the outcome.</dd></div></dl></div>
+    <div class="agent"><div class="agent-h"><span class="call">Eval agent</span><span class="txt">Builds the evals, for the outcome and for each task.</span></div><dl><div><dt>Reads</dt><dd>The outcome, the spec and architecture, the tasks once the Plan agent has written them, and past failures from the company graph.</dd></div><div><dt>Does</dt><dd>Drafts the golden dataset and a pass bar, then attaches to every task the cases that task must turn green.</dd></div><div><dt>Produces</dt><dd>The golden dataset, the runnable evals, a draft pass bar, and an eval set per task.</dd></div><div><dt>May not</dt><dd>Approve its own labels, take a label from the system under test, or lower a pass bar.</dd></div><div><dt>Hands to</dt><dd>The builder, who edits and approves, then the Plan agent and the Build pod.</dd></div><div><dt>Writes back</dt><dd>The dataset version and who approved each change.</dd></div></dl></div>
+    <div class="principle"><b>First principle</b><p>An agent starts every run with no memory and a limited amount of context.</p><span>So: Intent is written down. The spec and the architecture carry what to build, the evals carry how it will be judged, and all three exist before any code.</span></div>
+    <div class="flow">
+      <div class="step"><b>Outcome</b><span>Picked by a builder.</span></div>
+      <div class="step"><b>Spec</b><span>Scope, non-goals, behaviour, risk, rollback.</span></div>
+      <div class="step"><b>Architecture</b><span>What is touched, the contracts, what must not change.</span></div>
+      <div class="step"><b>Pseudo-code</b><span>The flow, step by step.</span></div>
+      <div class="step"><b>Evals</b><span>The Eval agent drafts the golden dataset and pass bar.</span></div>
+      <div class="step"><b>Builder updates</b><span>Edits and approves all three.</span></div>
+      <div class="step"><b>Gate 1</b><span>Ratified. No code before this.</span></div>
+    </div>
+    <p class="label">The three artifacts</p>
+    <div class="grid g3">
+      <div class="box s-mission"><h3>Spec</h3><ul class="list"><li>Scope and non-goals.</li><li>The behaviour a user or operator will see.</li><li>Risk tier and hard-gate topics.</li><li>The rollback path.</li></ul></div>
+      <div class="box s-data"><h3>Architecture</h3><ul class="list"><li>The components and files the outcome touches.</li><li>Data contracts and where they change.</li><li>Boundaries: what must not be edited.</li><li>The shape of the rollback.</li></ul></div>
+      <div class="box s-proof"><h3>Evals</h3><ul class="list"><li>The golden dataset for the outcome.</li><li>The pass bar.</li><li>An eval set for each task.</li><li>The production measure that shows it worked.</li></ul></div>
+    </div>
+    <p class="label">Evals at two levels</p>
+    <div class="grid g2">
+      <div class="box s-proof"><h3>For the outcome</h3><p class="txt">The golden dataset sets acceptance for release, and the Verify panel judges the whole lane against it. Whether the outcome worked is settled later, by the production measure.</p></div>
+      <div class="box s-build"><h3>For each task pulled into the mission</h3><p class="txt">Every task names the cases it must turn green. The Build pod knows when a task is finished, and when a case goes red, the task that broke it is known.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="box s-mission"><h3>The evals are the requirements</h3><p class="txt">The golden dataset and its pass bar do the job of a PRD. A stakeholder reviews cases with right answers, which are harder to misread than prose.</p></div>
+      <div class="box s-proof"><h3>The builder owns the labels</h3><p class="txt">The Eval agent drafts. The builder corrects and approves. A right answer never comes from the system being tested.</p></div>
+      <div class="box s-gate"><h3>The spec changes first</h3><p class="txt">When the build needs something the spec did not say, the spec and evals are amended before merge. No silent scope growth.</p></div>
+    </div>
+    <p class="label">The golden dataset: what good looks like</p>
+    <div class="grid g4">
+      <div class="box s-mission"><h3>Input</h3><p class="txt">A real case, or one built to look like it, that can be run again.</p></div>
+      <div class="box s-proof"><h3>Expected outcome</h3><p class="txt">The correct decision or behaviour. Not exact wording, unless wording is the point.</p></div>
+      <div class="box s-data"><h3>Reason</h3><p class="txt">The rule or judgment behind it, so a failure can be explained.</p></div>
+      <div class="box s-risk"><h3>Source</h3><p class="txt">A named person or a ratified record. Never the system being tested.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="box"><h3>The set must cover</h3><ul class="list"><li>The ordinary case.</li><li>The boundaries: the day after expiry, the empty field.</li><li>Cases that must fail closed.</li><li>Every escaped defect and every human override.</li></ul></div>
+      <div class="box"><h3>The pass bar</h3><ul class="list"><li>Fixed before the build.</li><li>Every safety case, every time.</li><li>A stated rate for judged cases, over repeated runs.</li><li>A production measure that shows the outcome happened.</li></ul></div>
+      <div class="box"><h3>The grader</h3><ul class="list"><li>One right path: a code assertion.</li><li>Several valid paths: a model judge with a rubric, checked against human labels.</li><li>A hard-gate topic: a person.</li></ul></div>
+    </div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-plan">
+    <h2>6 · Plan</h2>
+    <p class="flowtag mc">Mission Control flow · run by builders</p>
+    <p class="lede">The Plan agent writes the tasks, decides which files each one will change, then stacks them into lanes so the system produces few pull requests, each one a complete result.</p>
+    <div class="agent"><div class="agent-h"><span class="call">Plan agent</span><span class="txt">Writes the tasks and stacks them.</span></div><dl><div><dt>Reads</dt><dd>The spec, the architecture, the pseudo-code, and from Git RAG the files, symbols and lanes already in flight.</dd></div><div><dt>Does</dt><dd>Writes the tasks, fills one probe row per task, groups colliding tasks into a lane, and orders the stack.</dd></div><div><dt>Produces</dt><dd>The tasks, the blast radius table, the lanes, and one packet per lane.</dd></div><div><dt>May not</dt><dd>Change scope, start a lane that collides with one in flight, or put two authorities in one lane.</dd></div><div><dt>Hands to</dt><dd>The Eval agent for the task evals, the builder to approve the stack, then the Build pod.</dd></div><div><dt>Writes back</dt><dd>The tasks, the collision map and why tasks were grouped as they were.</dd></div></dl></div>
+    <div class="principle"><b>First principle</b><p>Agents can write ten changes in an hour. A person can review only a few of them properly.</p><span>So: Review and merge happen once per outcome. Tasks that touch the same things go in one lane and are built in order.</span></div>
+    <p class="label">Who writes the tasks</p>
+    <div class="grid g4">
+      <div class="box s-gate"><h3>The Plan agent writes them</h3><p class="txt">From the pseudo-code and the architecture. One task is one step with one output.</p></div>
+      <div class="box s-proof"><h3>The Eval agent attaches the evals</h3><p class="txt">Each task gets the cases it must turn green.</p></div>
+      <div class="box s-mission"><h3>The builder approves the stack</h3><p class="txt">The tasks and their order are ratified with the spec at Gate 1.</p></div>
+      <div class="box s-build"><h3>The Build pod builds them</h3><p class="txt">If the Build pod finds a task is missing, it asks the Plan agent to add it. It does not add tasks itself.</p></div>
+    </div>
+    <p class="label">Blast radius: one probe row per task</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Column</th><th>Question</th></tr></thead>
+      <tbody>
+        <tr><td>Intended outcome</td><td>What changes for the user or operator?</td></tr>
+        <tr><td>Surface</td><td>Which screen, message or report shows it?</td></tr>
+        <tr><td>Flow</td><td>The steps, in pseudo-code</td></tr>
+        <tr><td>Entry point and caller</td><td>Where it starts and what calls it</td></tr>
+        <tr><td>Shared state</td><td>Tables, schemas, stores and settings it reads or writes</td></tr>
+        <tr><td>Write target</td><td>What it changes outside itself</td></tr>
+        <tr><td>Eval hook</td><td>Which golden cases prove it</td></tr>
+        <tr><td>Collision ruling</td><td>What else in flight touches the same things</td></tr>
+      </tbody>
+    </table></div>
+    <p class="label">Grouping rules</p>
+    <div class="grid g3">
+      <div class="box s-gate"><h3>Collide, then share a lane</h3><p class="txt">A collision is any shared file, route, screen, table, exported name, user-facing wording or outside write. Colliding tasks go in one lane and run in order.</p></div>
+      <div class="box s-build"><h3>No collision, then run in parallel</h3><p class="txt">How many lanes run at once is set by the collision map, not by a fixed number.</p></div>
+      <div class="box s-risk"><h3>One authority per lane</h3><p class="txt">An authority is anything that decides or commits truth. Two authorities are two lanes, joined by a written contract and a merge order.</p></div>
+    </div>
+    <p class="label">Stacked tasks, limited pull requests</p>
+    <div class="stackpic">
+      <div class="box">
+        <h3>Do this: stack the tasks, ship once</h3>
+        <div class="pr"><b>One consolidated pull request</b>
+          <div class="bars"><div class="bar">Tasks 10 to 20 · checks, events and proof</div><div class="bar">Task 9 · event for the measure</div><div class="bar">Tasks 4 to 8 · build, each on the last</div><div class="bar">Task 3 · shared rule both features need</div><div class="bar">Task 2 · golden cases as failing tests</div><div class="bar">Task 1 · confirm the data source</div></div>
+        </div>
+        <p class="tiny" style="margin-top:8px">A stack is typically 10 to 20 tasks, and the number is a guide and not a quota. One branch. One commit per task. A later task starts from the earlier task's result. Nothing is locked.</p>
+      </div>
+      <div class="box">
+        <h3>Not this: one pull request per task</h3>
+        <div class="pr bad"><b>Ten pull requests, each depending on the last</b>
+          <div class="bars"><div class="bar">PR 10 waits on PR 9</div><div class="bar">PR 9 waits on PR 8</div><div class="bar">…</div><div class="bar">PR 2 waits on PR 1</div></div>
+        </div>
+        <p class="tiny" style="margin-top:8px">Ten reviews, ten merges, and no one ever sees the whole result. A chain like this is allowed only when the packet grants it, with the merge order written down.</p>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="box soft"><h3>The size test</h3><p class="txt">A pull request is the right size when one reviewer can hold all of it and it can be rolled back as a unit. Padding a small fix to reach a task count fails that test, and so does hiding a risky change inside a large batch.</p></div>
+      <div class="box soft"><h3>When to split</h3><p class="txt">Split an outcome when its parts are safer rolled out, rolled back or reviewed separately, or when it crosses two authorities. The split is named in the packet with an explicit merge order. A stack of pull requests that appears by accident is collapsed back into one.</p></div>
+    </div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-build">
+    <h2>7 · Build</h2>
+    <p class="flowtag mc">Mission Control flow · run by builders</p>
+    <p class="lede">The Build pod is a group of agents that builds one lane. Three loops run inside the lane, and a fourth connects the pod to its judges.</p>
+    <div class="agent"><div class="agent-h"><span class="call">Build pod</span><span class="txt">Builds one lane.</span></div><dl><div><dt>Reads</dt><dd>The packet, the spec, the eval, and the branch as the last task left it.</dd></div><div><dt>Does</dt><dd>Turns golden cases into failing tests, builds the tasks in stack order, and runs preflight.</dd></div><div><dt>Produces</dt><dd>One branch, one pull request, the evidence and a report.</dd></div><div><dt>May not</dt><dd>Edit files outside the packet, open a second pull request, merge, or approve its own work.</dd></div><div><dt>Hands to</dt><dd>The Verify panel.</dd></div><div><dt>Writes back</dt><dd>What changed, what passed, and what it could not verify.</dd></div></dl></div>
+    <div class="principle"><b>First principle</b><p>A mistake caught by a test costs seconds. At a gate it costs a review round. In production it costs users.</p><span>So: The fastest checks sit closest to the work, and the Build pod runs three loops before anyone else looks.</span></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Loop</th><th>Who runs it</th><th>Cycle</th><th>It ends when</th><th>If it will not end</th></tr></thead>
+      <tbody>
+        <tr><td>Test, fix</td><td>One worker agent</td><td>Seconds to minutes</td><td>The golden case for this task passes</td><td>Stop and ask; the spec may be wrong</td></tr>
+        <tr><td>Task on task</td><td>The pod</td><td>Once per task</td><td>The new task passes and every earlier case still passes</td><td>Fix the regression before the next task starts</td></tr>
+        <tr><td>Preflight</td><td>The pod's QA role</td><td>Once per lane</td><td>All evals run on the pull request sandbox, evidence attached, report written</td><td>The lane is not offered for review</td></tr>
+        <tr><td>Revise</td><td>Review board and pod</td><td>Once per verdict</td><td>The verdict is PASS</td><td>After three rounds the lane stops and the Plan agent regroups it</td></tr>
+      </tbody>
+    </table></div>
+    <p class="label">Inside a delivery pod</p>
+    <div class="grid g3">
+      <div class="box s-mission"><h3>Integrator</h3><p class="txt">Holds the lane together: task order, the branch, status, the final package.</p></div>
+      <div class="box s-data"><h3>Architect</h3><p class="txt">Owns the map of the code, data contracts, boundaries and the shape of rollback.</p></div>
+      <div class="box s-build"><h3>Implementers</h3><p class="txt">Write the code for each task, with tests, on top of each other's work.</p></div>
+      <div class="box s-gate"><h3>Designer</h3><p class="txt">Owns flows, states, wording and whether the product promise is kept.</p></div>
+      <div class="box s-proof"><h3>QA and eval</h3><p class="txt">Owns acceptance, test commands, preview checks and the quality of evidence.</p></div>
+      <div class="box s-data"><h3>Scribe</h3><p class="txt">Keeps the tracker current and makes the report and proof links clear.</p></div>
+    </div>
+    <p class="label">What the pod is handed</p>
+    <div class="grid g2">
+      <div class="box"><h3>The packet</h3><ul class="list"><li>The outcome, the spec, the eval.</li><li>Tasks in stack order.</li><li>Files it owns and files it must not edit.</li><li>Guardrails: no live writes, no spend, draft pull request, no self-merge.</li><li>Stop rules: when to halt and ask.</li></ul></div>
+      <div class="box"><h3>The runtime, chosen on purpose</h3><ul class="list"><li>Model, reasoning effort and verification depth are routing decisions.</li><li>They are set from the blast radius, not from a default.</li><li>A lane is deep if it carries schema change, untested behaviour or a hard-gate topic, however small the diff.</li><li>Any model can fill a seat. The seat is defined by its contract.</li></ul></div>
+    </div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-verify">
+    <h2>8 · Verify</h2>
+    <p class="flowtag mc">Mission Control flow · run by builders</p>
+    <p class="lede">The Verify panel is a set of judge agents. They read the real diff and the evidence, and they build nothing. Checks are evidence, not the verdict.</p>
+    <div class="agent"><div class="agent-h"><span class="call">Verify panel</span><span class="txt">Judges work it did not build.</span></div><dl><div><dt>Reads</dt><dd>The real diff, the evidence, and the spec ratified at Gate 1.</dd></div><div><dt>Does</dt><dd>Judges the lane against the outcome, measures the scope delta, and checks how the agents behaved.</dd></div><div><dt>Produces</dt><dd>A verdict and a decision card.</dd></div><div><dt>May not</dt><dd>Fix the code, pass a lane with evidence missing, or waive a hard gate.</dd></div><div><dt>Hands to</dt><dd>The Build pod to revise, the Ship agent on a pass, the builder on NEEDS_HUMAN.</dd></div><div><dt>Writes back</dt><dd>The verdict, the evidence that was missing, and its own misses.</dd></div></dl></div>
+    <div class="principle"><b>First principle</b><p>An agent asked whether its own work is finished will usually say yes.</p><span>So: The agents that judge are different from the agents that build, and neither of them is Mission Control.</span></div>
+    <div class="grid g3">
+      <div class="box s-mission"><h3>Gate 1 · before build</h3><p class="txt">Spec, eval and plan are ratified. The build is measured against a target it did not choose.</p></div>
+      <div class="box s-build"><h3>Builder preflight</h3><p class="txt">The pod runs everything and attaches the output. A self-check only.</p></div>
+      <div class="box s-risk"><h3>Review board</h3><p class="txt">External judges read the real diff and return PASS, PASS_WITH_NOTES, FAIL or NEEDS_HUMAN.</p></div>
+      <div class="box s-gate"><h3>Gate 2 · decision card</h3><p class="txt">Verdict, evidence considered, evidence missing, and the scope delta against the Gate 1 spec.</p></div>
+      <div class="box s-proof"><h3>Structural check</h3><p class="txt">Approved versus actual authorities, and how far the file list grew. A suite can be green while the lane is ungateable.</p></div>
+      <div class="box s-data"><h3>Harness check</h3><p class="txt">Did the agents behave: stop at gates, run tests before claiming done, stay inside their files?</p></div>
+    </div>
+    <p class="label">Where the evals run: a live sandbox for every pull request</p>
+    <p class="txt" style="margin-bottom:10px">Evals do not run against mocks. Each pull request gets its own running copy of the system, created on demand, the way Railway creates an environment per pull request.</p>
+    <div class="grid g4">
+      <div class="box"><h3>The code, running</h3><p class="txt">The exact commit under review, deployed and serving, built the same way production is.</p></div>
+      <div class="box"><h3>Its own database and graph</h3><p class="txt">A fresh database and graph store with migrations applied from scratch, so a migration that cannot apply fails here.</p></div>
+      <div class="box"><h3>The APIs it depends on</h3><p class="txt">Internal services run alongside it. Outside services use test accounts or recorded responses, and nothing live is written.</p></div>
+      <div class="box"><h3>Seeded from the golden dataset</h3><p class="txt">The data is the golden cases plus synthetic records. Production data is never copied in.</p></div>
+    </div>
+    <div class="flow f6" style="margin-top:12px">
+      <div class="step"><i>1</i><b>Open</b><span>The pull request opens and the sandbox is created for that commit.</span></div>
+      <div class="step"><i>2</i><b>Migrate and seed</b><span>Schema is built from zero. Golden data is loaded.</span></div>
+      <div class="step"><i>3</i><b>Run the evals</b><span>Every golden case runs end to end against the live instance.</span></div>
+      <div class="step"><i>4</i><b>Judge</b><span>The Verify panel reads the results and can use the instance itself.</span></div>
+      <div class="step"><i>5</i><b>Rebuild on change</b><span>A new commit gets a new sandbox. Old evidence is stale.</span></div>
+      <div class="step"><i>6</i><b>Tear down</b><span>On merge or close. The evidence keeps the commit and the results.</span></div>
+    </div>
+    <p class="tiny" style="margin-top:8px">Agents may do anything inside a sandbox, because nothing in it is real and it is thrown away. That is what lets a builder outside engineering run a full test without touching production.</p>
+
+    <p class="label">One table for approval, clearance and merge</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Risk tier</th><th>Plan approval, at Gate 1</th><th>Review clearance, at Gate 2</th><th>Who must approve the merge</th></tr></thead>
+      <tbody>
+        <tr><td>Low</td><td>The builder</td><td><b>During the pilot:</b> the Verify panel clears the reviewed commit and a named human reviewer signs off. <b>After calibration:</b> the panel's clear verdict is enough. Evidence must be present and current in both.</td><td>Nobody further. The builder merges.</td></tr>
+        <tr><td>Medium</td><td>The builder</td><td>The Verify panel clears the reviewed commit, in both phases</td><td>The service owner. The builder merges.</td></tr>
+        <tr><td>High, or a hard-gate topic</td><td>The builder, the service owner and the hard-gate owner, before build</td><td>The Verify panel clears the reviewed commit and a named human reviewer signs off, in both phases</td><td>The service owner and the hard-gate owner. The builder merges.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="tiny" style="margin-top:8px">The builder is the only role that merges, in every tier and in both phases. No agent merges. The named human reviewer is the service owner, or a reviewer the service owner names. A team leaves the pilot when it meets the tests under <a href="#learn">11 Learn</a>. "Clears" is defined by the verdict table below, and every other section points here.</p>
+    <p class="label">What each verdict does</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Result</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>PASS</td><td>The lane is cleared for the merge permission in its tier.</td></tr>
+        <tr><td>PASS_WITH_NOTES</td><td>Cleared only if every note is non-blocking. The Verify panel classifies each note: it blocks if it concerns safety, a change outside the spec, missing evidence or a failing case. The builder cannot reclassify a note. A disputed note goes to the service owner.</td></tr>
+        <tr><td>Evidence missing or stale</td><td>Not cleared, whatever the verdict says. Evidence is stale if the commit changed after it was produced.</td></tr>
+        <tr><td>FAIL</td><td>The lane returns to the Build pod for revision.</td></tr>
+        <tr><td>Judges disagree, or NEEDS_HUMAN</td><td>The lane pauses for a named reviewer. Disagreement is a signal.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="label">Evidence and who may run what</p>
+    <div class="grid g2">
+      <div class="box s-proof"><h3>Evidence is good when</h3><ul class="list"><li>The run declared every evaluation it intended, and recorded all of them.</li><li>Each result names what it tested and at which revision.</li><li>Outcomes are honest: answered, not answered, not applicable, error. "No match" is evidence; a missing result is not.</li><li>A partial or stale run shows no score at all.</li><li>A golden label is never the output of the system under test.</li><li>A held-out set of human-labelled cases is never shown to the Build pod.</li></ul></div>
+      <div class="box s-risk"><h3>The line is reversibility and credentials</h3><ul class="list"><li>Agents run anything on a preview or throwaway environment.</li><li>The Ship agent runs read-only shape and count checks on production, keeping no row data.</li><li>A person runs production row reads; the agent writes the query and the pass condition.</li><li>Production writes and live arming belong to a person, per run.</li></ul></div>
+    </div>
+    <p class="tiny" style="margin-top:10px">The harness check draws on <a href="https://developers.googleblog.com/the-anatomy-of-harness-engineering-how-to-evaluate-iterate-and-guard-ai-coding-agents/">The Anatomy of Harness Engineering</a>, Google Developers Blog, September 2026.</p>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-ship">
+    <h2>9 · Ship</h2>
+    <p class="flowtag mc">Mission Control flow · run by builders</p>
+    <p class="lede">The Ship agent takes a passed lane to production and proves it is running. A merge starts this step and does not finish it.</p>
+    <div class="agent"><div class="agent-h"><span class="call">Ship agent</span><span class="txt">Proves the change is running.</span></div><dl><div><dt>Reads</dt><dd>The decision card and the deploy records.</dd></div><div><dt>Does</dt><dd>Confirms the preview proof, then after merge verifies the commit, the deployment and a read-only production smoke.</dd></div><div><dt>Produces</dt><dd>A release record tied to one commit, and a date for the outcome check.</dd></div><div><dt>May not</dt><dd>Merge, write to production, or arm anything live.</dd></div><div><dt>Hands to</dt><dd>The Observe agent.</dd></div><div><dt>Writes back</dt><dd>The commit, the deployment, the smoke result and the rollback path.</dd></div></dl></div>
+    <div class="principle"><b>First principle</b><p>A merge can succeed while the deployment fails, and an agent can report a success that did not happen.</p><span>So: a mission is Released when the Ship agent has seen the exact commit deployed, healthy and passing a production smoke. It closes later, when a named owner has measured the outcome.</span></div>
+    <div class="flow f6">
+      <div class="step"><i>1</i><b>Preview proof</b><span>The behaviour is shown on the pull request's own live sandbox before merge.</span></div>
+      <div class="step"><i>2</i><b>Merge</b><span>By the builder, with the approvals its risk tier and phase require.</span></div>
+      <div class="step"><i>3</i><b>Verify the commit</b><span>The Ship agent confirms the merge is on the main branch.</span></div>
+      <div class="step"><i>4</i><b>Deploy green</b><span>That exact commit is deployed and healthy.</span></div>
+      <div class="step"><i>5</i><b>Production smoke</b><span>A safe, read-only check of the real journey.</span></div>
+      <div class="step"><i>6</i><b>Report</b><span>Commits, evals, proof links, rollback, next blocker.</span></div>
+    </div>
+    <p class="label">Two states, recorded separately</p>
+    <div class="grid g3">
+      <div class="box s-proof"><h3>Released</h3><p class="txt">The exact commit is deployed, healthy and smoke-tested. The Ship agent records it. This says the change is running.</p></div>
+      <div class="box s-mission"><h3>Outcome verified</h3><p class="txt">After the measurement window agreed in Collect, the builder who owns the outcome checks the measure against its baseline and target, using the Observe agent's data. This says the problem is solved.</p></div>
+      <div class="box s-risk"><h3>If the target is missed</h3><p class="txt">The result is recorded as it is. The builder then decides, with the stakeholders, to iterate, roll back, or close the outcome with the evidence. A healthy release that changed nothing is not a success.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="box s-risk"><h3>Silence is not a grant</h3><p class="txt">Approval is never assumed. The builder merges, with the approvals the risk tier requires, and Mission Control never merges. The full rule is the table under <a href="#verify">8 Verify</a>.</p></div>
+      <div class="box s-gate"><h3>One service, one merge at a time</h3><p class="txt">Merges into the same deployed service are serialised, so each deployment can be tied to one commit.</p></div>
+      <div class="box s-proof"><h3>Rollback is written before merge</h3><p class="txt">Every lane names how to undo it. If the fix needs a follow-up, the issue stays open until the follow-up is proven.</p></div>
+    </div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-observe">
+    <h2>10 · Observe</h2>
+    <p class="flowtag mc">Mission Control flow · run by builders</p>
+    <p class="lede">The Observe agent records what every agent did and what the product did, and keeps the scoreboard.</p>
+    <div class="agent"><div class="agent-h"><span class="call">Observe agent</span><span class="txt">Records every run and keeps the scoreboard.</span></div><dl><div><dt>Reads</dt><dd>Traces from every agent run, deploy and health records, and product events.</dd></div><div><dt>Does</dt><dd>Aggregates the five levels, watches for stalled lanes, and writes the scoreboard row.</dd></div><div><dt>Produces</dt><dd>The scoreboard and alerts.</dd></div><div><dt>May not</dt><dd>Change anything, call a lane dead without polling it, or show an unknown as a pass.</dd></div><div><dt>Hands to</dt><dd>The Learn agent and the Collect agent.</dd></div><div><dt>Writes back</dt><dd>The metrics for each wave.</dd></div></dl></div>
+    <div class="principle"><b>First principle</b><p>An agent that is reading produces nothing visible, so a working pod and a dead pod look the same from outside.</p><span>So: Every run records what it did, and the Observe agent polls a quiet lane before calling it stalled.</span></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Level</th><th>What is recorded</th><th>The question it answers</th></tr></thead>
+      <tbody>
+        <tr><td>Agent run</td><td>Prompt and packet version, tool calls, files touched, model and effort, tokens, cost, duration</td><td>What did this agent actually do, and what did it cost?</td></tr>
+        <tr><td>Lane</td><td>Status, blockers, artifacts produced, growth of the file list, revise rounds</td><td>Is this lane alive, on scope and converging?</td></tr>
+        <tr><td>Gate</td><td>Verdicts, judge disagreement, missing evidence, scope delta</td><td>Is quality holding, and are the judges calibrated?</td></tr>
+        <tr><td>Release</td><td>Commit deployed, health, smoke result, rollback used</td><td>Is what we merged really running?</td></tr>
+        <tr><td>Product</td><td>The outcome's measure, human overrides, complaints, errors</td><td>Did the outcome happen for real users?</td></tr>
+      </tbody>
+    </table></div>
+    <p class="label">The scoreboard the Observe agent keeps on the whole system</p>
+    <div class="grid g4">
+      <div class="box s-risk"><h3>Mid-flight collisions</h3><p class="txt">Target: zero. A collision means the grouping was wrong.</p></div>
+      <div class="box s-gate"><h3>Out-of-scope changes</h3><p class="txt">Target: at most one per wave. More means specs are too loose.</p></div>
+      <div class="box s-mission"><h3>Builder round-trips</h3><p class="txt">Target: launches, merges and hard gates only.</p></div>
+      <div class="box s-data"><h3>Gate FAILs, false passes and false blocks</h3><p class="txt">Recorded with the cause, by comparing the Verify panel with human review.</p></div>
+      <div class="box s-proof"><h3>Eval pass rate over time</h3><p class="txt">Tracked in batches, because agents vary run to run.</p></div>
+      <div class="box s-build"><h3>Cost and time per outcome</h3><p class="txt">Per completed outcome, not per request. Retries count.</p></div>
+      <div class="box s-risk"><h3>Escaped defects</h3><p class="txt">Anything a user or operator found first.</p></div>
+      <div class="box s-data"><h3>Stalled lanes</h3><p class="txt">No new artifact past a set time. Poll before declaring it dead.</p></div>
+    </div>
+    <p class="label">When work gets stuck</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Stuck state</th><th>Owner</th><th>Next action</th><th>Escalates after</th></tr></thead>
+      <tbody>
+        <tr><td>A picked outcome is blocked</td><td>The builder who picked it</td><td>Clear the blocker, or return the outcome to the pool</td><td>2 working days, to Prioritize</td></tr>
+        <tr><td>An item waits in the prioritization pipeline</td><td>The stakeholder named on the item</td><td>Decide, or name who will</td><td>3 working days, to the next stakeholder review</td></tr>
+        <tr><td>A lane keeps failing review</td><td>The builder</td><td>Stop after three rounds and have the Plan agent regroup the lane</td><td>The third FAIL</td></tr>
+        <tr><td>A lane has produced nothing</td><td>Mission Control</td><td>Poll the pod, then restart it from its last write-back</td><td>1 hour without a new artifact</td></tr>
+        <tr><td>A gate waits on a person</td><td>The named approver</td><td>Approve, reject, or hand to a backup</td><td>1 working day, to the backup approver</td></tr>
+        <tr><td>The Context agent is unavailable</td><td>Mission Control</td><td>Queue the write-backs and replay them in order when it returns</td><td>Immediately: no new lane starts</td></tr>
+        <tr><td>An incident in production</td><td>A named incident lead</td><td>Pause every lane in flight at once, then decide what resumes</td><td>No wait</td></tr>
+      </tbody>
+    </table></div>
+    <p class="tiny" style="margin-top:8px">The times are starting values to be set from pilot data. Before any paused lane resumes, each agent checks that the code and records it read have not changed, and fetches again if they have.</p>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="box"><h3>Rules for honest telemetry</h3><ul class="list"><li>Every claim links to its evidence.</li><li>Unknown is shown as unknown, never as zero or as a pass.</li><li>A fabricated claim is treated as a failure of the lane, not a typo.</li><li>No wave launches until the last wave's row is written.</li></ul></div>
+      <div class="box"><h3>Where the signals go</h3><ul class="list"><li>To Collect, as new outcomes for the backlog.</li><li>To Learn, as failures to classify.</li><li>To the autonomy decision, with each wave's lane count and risk mix.</li></ul></div>
+    </div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-learn">
+    <h2>11 · Learn</h2>
+    <p class="flowtag mc">Mission Control flow · run by builders</p>
+    <p class="lede">The Learn agent changes the system after each failure. The model weights stay the same; the specs, cases, rules, prompts and routing change.</p>
+    <div class="agent"><div class="agent-h"><span class="call">Learn agent</span><span class="txt">Turns failures into checks.</span></div><dl><div><dt>Reads</dt><dd>Failures from the Observe agent, verdicts from the Verify panel, and human overrides.</dd></div><div><dt>Does</dt><dd>Classifies each failure by cause, drafts the new case or check, and proposes the fix at the layer that failed.</dd></div><div><dt>Produces</dt><dd>New golden cases, new behavioural checks, proposed rule changes, and the retro.</dd></div><div><dt>May not</dt><dd>Ratify a rule, change an existing golden case, or retrain a model.</dd></div><div><dt>Hands to</dt><dd>The Eval agent for new cases, the builder for rules, the Collect agent for new outcomes.</dd></div><div><dt>Writes back</dt><dd>One lesson record per failure, linked to the mission.</dd></div></dl></div>
+    <div class="principle"><b>First principle</b><p>A failure fixed only where it appeared comes back somewhere else.</p><span>So: Each failure becomes a golden case or a behavioural check that runs on every later mission.</span></div>
+    <div class="flow f6">
+      <div class="step"><i>1</i><b>Catch</b><span>An eval fail, a gate FAIL, a human override, an escaped defect, a collision.</span></div>
+      <div class="step"><i>2</i><b>Classify</b><span>Which layer let it through? Use one fixed list of causes.</span></div>
+      <div class="step"><i>3</i><b>Add the case</b><span>To the golden set, or to the behavioural checks on the agents.</span></div>
+      <div class="step"><i>4</i><b>Fix the layer</b><span>Change the thing that failed, not just this instance.</span></div>
+      <div class="step"><i>5</i><b>Rerun everything</b><span>The whole suite, in batches, to catch what the fix broke.</span></div>
+      <div class="step"><i>6</i><b>Promote</b><span>If it recurs, it becomes a ratified rule the same day.</span></div>
+    </div>
+    <p class="label">Fix it at the layer that failed</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Cause</th><th>What it looked like</th><th>What changes</th></tr></thead>
+      <tbody>
+        <tr><td>Spec gap</td><td>Built correctly, but the wrong thing</td><td>The spec template and the framing questions</td></tr>
+        <tr><td>Eval gap</td><td>Passed every check and still failed in use</td><td>A new golden case; sometimes a new grader</td></tr>
+        <tr><td>Agent behaviour</td><td>Skipped tests, guessed, wrote outside its files</td><td>The packet or prompt, plus a behavioural check</td></tr>
+        <tr><td>Grouping</td><td>Two lanes collided mid-flight</td><td>The probe columns or the collision definition</td></tr>
+        <tr><td>Routing</td><td>Too weak a model or too little effort for the risk</td><td>The model and effort rule for that kind of lane</td></tr>
+        <tr><td>Gate miss</td><td>The judges passed something wrong</td><td>The rubric, and a recorded miss on the scoreboard</td></tr>
+        <tr><td>Tool or environment</td><td>A check reported success that was not real</td><td>The tool, or the rule about what counts as proof</td></tr>
+      </tbody>
+    </table></div>
+    <p class="label">Success is reinforced too: the autonomy ramp</p>
+    <div class="grid g4">
+      <div class="box s-risk"><h3>Now: the pilot</h3><p class="txt">One team and one service. A named human reviewer signs off on every low-risk change before the builder merges.</p></div>
+      <div class="box s-gate"><h3>Next</h3><p class="txt">Mission Control batches daily packets and standardises reports.</p></div>
+      <div class="box s-build"><h3>After calibration</h3><p class="txt">A clear verdict from the Verify panel is enough to clear a low-risk lane. Medium and high always need the service owner. The builder still merges.</p></div>
+      <div class="box s-proof"><h3>At scale</h3><p class="txt">Scheduled sweeps find stale missions and queue the next blocker.</p></div>
+    </div>
+    <p class="label">Before autonomy widens</p>
+    <div class="grid g4">
+      <div class="box s-data"><h3>Define a clean wave</h3><p class="txt">No collisions, no escaped defects, no false pass. Record each wave's lane count and risk mix, because three small low-risk waves prove less than one large mixed one.</p></div>
+      <div class="box s-risk"><h3>Check the judges</h3><p class="txt">Run the Verify panel alongside human review on the same lanes. Track false passes, false blocks and disagreements.</p></div>
+      <div class="box s-proof"><h3>Hold cases back</h3><p class="txt">Keep a small set of human-labelled cases that the Build pod never sees. A lane that passes its working evals and fails the held-out set was fitted to the test.</p></div>
+      <div class="box s-build"><h3>Start with real failures</h3><p class="txt">The first behavioural checks cover failures already seen: verification skipped, or files changed outside the packet.</p></div>
+    </div>
+    <p class="tiny" style="margin-top:10px">Autonomy widens only when the judges are shown to be accurate over enough work of mixed risk. Any regression narrows it again.</p>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-orchestration">
+    <h2>Agents of agents</h2>
+    <p class="lede">Mission Control does not build. It starts parent agents in Paradev, one per job, each with the model the allocator chose. Each parent starts its own sub-agents, and some of those start more. Three levels below Mission Control is the limit, and every agent can start only the agents its contract names.</p>
+    <div class="principle"><b>First principle</b><p>The agent that builds must not choose the agent that judges it.</p><span>So: Mission Control dispatches the Verify panel and the Ship agent itself. The Outcome lead can start only Spec, Eval and the Build pod, and that list is enforced by its tool settings, not only by its instructions.</span></div>
+
+    <figure>
+      <div class="loop scroll">
+        <svg class="orch" viewBox="0 0 1040 500" role="img" aria-label="Orchestration tree. The builder starts Mission Control, which asks the allocator for a model and sends run events to Command Center. Mission Control dispatches four parent agents through Paradev: the Spend agent, an Outcome lead for each outcome, the Verify panel and the Ship agent. The Outcome lead starts the Spec agent, the Eval agent and the Build pod. The Build pod starts one implementer per task. The Verify panel starts judges, one of which runs on another vendor's model.">
+          <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+          <text class="cs" x="20" y="14">LEVEL 0 · YOUR SESSION</text>
+          <g class="node"><rect class="b" rx="12" x="20" y="24" width="170" height="58"/><text class="nt" x="36" y="50">Builder</text><text class="ns" x="36" y="70">approves, merges</text></g>
+          <g class="node"><rect class="b hub" rx="12" x="240" y="24" width="270" height="58"/><text class="nt" x="256" y="50">Mission Control</text><text class="ns" x="256" y="70">main session · no Agent tool</text></g>
+          <g class="node"><rect class="b" rx="12" x="560" y="24" width="210" height="58"/><text class="nt" x="576" y="50">Allocator</text><text class="ns" x="576" y="70">model per seat, per run</text></g>
+          <g class="node"><rect class="b" rx="12" x="820" y="24" width="200" height="58"/><text class="nt" x="836" y="50">Command Center</text><text class="ns" x="836" y="70">runs, spend, picks</text></g>
+
+          <rect class="band" rx="16" x="12" y="114" width="1016" height="130"/>
+          <text class="cs" x="28" y="236">LEVEL 1 · IN PARADEV</text>
+          <g class="node"><rect class="b" rx="12" x="28" y="152" width="190" height="66"/><text class="nt" x="44" y="179">Spend agent</text><text class="ns" x="44" y="200">projects, flags overruns</text></g>
+          <g class="node"><rect class="b" rx="12" x="250" y="152" width="250" height="66"/><text class="nt" x="266" y="179">Outcome lead</text><text class="ns" x="266" y="200">one workspace per outcome</text></g>
+          <g class="node"><rect class="b" rx="12" x="560" y="152" width="210" height="66"/><text class="nt" x="576" y="179">Verify panel</text><text class="ns" x="576" y="200">judges what it did not build</text></g>
+          <g class="node"><rect class="b" rx="12" x="820" y="152" width="190" height="66"/><text class="nt" x="836" y="179">Ship agent</text><text class="ns" x="836" y="200">proves the commit runs</text></g>
+
+          <text class="cs" x="20" y="272">LEVEL 2 · SUB-AGENTS</text>
+          <g class="node"><rect class="b" rx="12" x="200" y="282" width="110" height="56"/><text class="nt" x="216" y="308">Spec</text><text class="ns" x="216" y="326">spec, arch</text></g>
+          <g class="node"><rect class="b" rx="12" x="322" y="282" width="110" height="56"/><text class="nt" x="338" y="308">Eval</text><text class="ns" x="338" y="326">golden cases</text></g>
+          <g class="node"><rect class="b" rx="12" x="444" y="282" width="120" height="56"/><text class="nt" x="460" y="308">Build pod</text><text class="ns" x="460" y="326">one lane</text></g>
+          <g class="node"><rect class="b" rx="12" x="600" y="282" width="150" height="56"/><text class="nt" x="616" y="308">Judges</text><text class="ns" x="616" y="326">two or more</text></g>
+
+          <text class="cs" x="20" y="384">LEVEL 3 · LEAF AGENTS</text>
+          <g class="node"><rect class="b" rx="12" x="404" y="398" width="200" height="56"/><text class="nt" x="420" y="424">Implementers</text><text class="ns" x="420" y="442">one per task, one commit</text></g>
+          <g class="node"><rect class="b" rx="12" x="636" y="398" width="210" height="56"/><text class="nt" x="652" y="424">Cross-vendor judge</text><text class="ns" x="652" y="442">another model family</text></g>
+
+          <g fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#ah3)">
+            <line x1="190" y1="53" x2="238" y2="53"/>
+            <line x1="510" y1="53" x2="558" y2="53"/>
+            <path d="M375,82 C375,118 123,118 123,150"/>
+            <line x1="375" y1="82" x2="375" y2="150"/>
+            <path d="M375,82 C375,118 665,118 665,150"/>
+            <path d="M375,82 C375,118 915,118 915,150"/>
+            <path d="M375,218 C375,250 255,250 255,280"/>
+            <line x1="377" y1="218" x2="377" y2="280"/>
+            <path d="M375,218 C375,250 504,250 504,280"/>
+            <line x1="675" y1="218" x2="675" y2="280"/>
+            <line x1="504" y1="338" x2="504" y2="396"/>
+            <path d="M675,338 C675,368 741,368 741,396"/>
+          </g>
+          <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#ah3)">
+            <path d="M1010,166 C1034,140 1030,100 976,84"/>
+          </g>
+          <text class="al" x="214" y="44" text-anchor="middle">starts</text>
+          <text class="al" x="534" y="44" text-anchor="middle">asks</text>
+          <text class="al" x="1024" y="108" text-anchor="end">envelopes, run events</text>
+          <text class="al" x="1020" y="490" text-anchor="end">Solid: who may start whom. Dashed: what comes back.</text>
+        </svg>
+      </div>
+      <figcaption>Level 1 agents each run in Paradev with the model the allocator chose. Level 2 agents are started only if their parent's tool list names them. Level 3 agents start nothing. Mission Control is the only agent that reaches Paradev. The Outcome lead and the Verify panel are siblings, never parent and child, so a lane's judges are always chosen by someone other than its builder.</figcaption>
+    </figure>
+
+    <p class="label">How one dispatch works</p>
+    <div class="flow f6">
+      <div class="step"><i>1</i><b>Allocate</b><span>Mission Control asks the allocator for the seat's model at the outcome's risk tier and budget left.</span></div>
+      <div class="step"><i>2</i><b>Dispatch</b><span>It starts the agent in the outcome's Paradev workspace with that model and a bounded prompt.</span></div>
+      <div class="step"><i>3</i><b>Wait</b><span>It waits until the agent settles: finished, or blocked on a question.</span></div>
+      <div class="step"><i>4</i><b>Read the envelope</b><span>Done or blocked, with files, checks and the hand-off. No envelope means not done.</span></div>
+      <div class="step"><i>5</i><b>Check the evidence</b><span>The claimed checks are re-read, not trusted. Then the gate, if there is one.</span></div>
+      <div class="step"><i>6</i><b>Record</b><span>One run event per agent: seat, model, result, tokens, and cost or unknown.</span></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="box"><h3>The dispatch</h3>
+<pre class="cmd">node tools/spend.mjs allocate --seat outcome-lead \
+  --tier low --budget-left 5
+
+superset agents create --workspace &lt;outcome&gt; \
+  --agent claude --model sonnet \
+  --prompt "Act as the Outcome lead for JAY-41.
+  Packet: .playbook/packet.json.
+  End with SUPERSET_WORKER_DONE or
+  SUPERSET_WORKER_BLOCKED." --json
+
+superset agents wait --until settled</pre></div>
+      <div class="box"><h3>What comes back</h3>
+<pre class="cmd">SUPERSET_WORKER_DONE
+task: JAY-41
+summary: Draft PR #212, two tasks, all cases green
+files: src/budget.js, test/budget.test.js
+checks: node --test (14 pass) on sandbox pr-212
+handoff: Ready for the Verify panel
+
+node tools/spend.mjs record '{"outcome":"JAY-41",
+  "lane":"L1","seat":"outcome-lead",
+  "runtime":"claude","model":"sonnet",
+  "result":"pass","durationMs":41000,
+  "costUsd":0.21}'</pre></div>
+    </div>
+    <p class="tiny" style="margin-top:8px">JAY-41 and PR #212 are illustrative. The commands are the real ones.</p>
+
+    <p class="label">Who may start whom, and what enforces it</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Agent</th><th>Started by</th><th>May start</th><th>Enforced by</th></tr></thead>
+      <tbody>
+        <tr><td>Mission Control</td><td>The builder</td><td>Spend agent, Outcome lead, Verify panel, Ship agent, all through Paradev</td><td>It has no Agent tool, so Paradev is its only way to start anything</td></tr>
+        <tr><td>Outcome lead</td><td>Mission Control</td><td>Spec, Eval, Build pod</td><td>Its tool list names exactly those three</td></tr>
+        <tr><td>Build pod</td><td>Outcome lead</td><td>Implementers, Eval</td><td>Instructions, plus a guard hook that blocks edits outside the packet</td></tr>
+        <tr><td>Verify panel</td><td>Mission Control</td><td>Judges</td><td>It has no file-writing tools</td></tr>
+        <tr><td>Implementer, Judge</td><td>Build pod, Verify panel</td><td>Nothing</td><td>No Agent tool. The cross-vendor judge refuses to run on the builder's own vendor</td></tr>
+        <tr><td>Every agent</td><td>—</td><td>Never merges or pushes to main</td><td>Branch protection on the remote, and the guard hook for Claude Code agents</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="box"><h3>Written once, run anywhere</h3><p class="txt">Each agent is written once, as a role with rules, and generated into a Claude Code agent file and an AGENTS.md section that Codex, Gemini and other runtimes read.</p></div>
+      <div class="box"><h3>Sub-agents start blank</h3><p class="txt">A sub-agent has no memory of its parent's conversation. Every call carries the context it needs: the outcome, the packet, the task, the cases.</p></div>
+      <div class="box"><h3>Depth is a cost</h3><p class="txt">Every level adds a hand-off that can drop detail. Three levels below Mission Control is the limit, and most work needs two.</p></div>
+    </div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-models">
+    <h2>Models and spend</h2>
+    <p class="lede">No seat belongs to a vendor. Each seat asks for a class of model, cheap, mid or strong, and one routing table maps the class to a model on each runtime. A bake-off on real tasks ranks the models for each seat, and a deterministic allocator picks one for every dispatch, within the risk floor, the data rules and the budget.</p>
+    <div class="principle"><b>First principle</b><p>A cheap model that passes most of the time can beat a strong model that always passes, if a few tries cost less than one.</p><span>So: models are ranked by cost per passed task on the seat's own work, and the allocator weighs several cheap tries against one strong one.</span></div>
+
+    <div class="grid g3">
+      <div class="box"><h3>Classes</h3><div class="scroll"><table class="mini">
+        <thead><tr><th>Class</th><th>Claude</th><th>Codex, Gemini</th></tr></thead>
+        <tbody><tr><td>Cheap</td><td>Haiku</td><td>Set by bake-off</td></tr><tr><td>Mid</td><td>Sonnet</td><td>Set by bake-off</td></tr><tr><td>Strong</td><td>Opus</td><td>Set by bake-off</td></tr></tbody>
+      </table></div><p class="tiny" style="margin-top:8px">Changing vendor means editing one routing file.</p></div>
+      <div class="box"><h3>Risk floor</h3><ul class="list"><li>Low risk: any class that clears the bar.</li><li>Medium: never below mid.</li><li>High or a hard gate: strong only.</li><li>The allocator never drops below the floor to fit a budget. It pauses instead.</li></ul></div>
+      <div class="box"><h3>Data rules</h3><ul class="list"><li>Every seat names its data class: synthetic, metadata or patient data.</li><li>Patient data goes only to a vendor with a business associate agreement on record.</li><li>The build refuses to generate a route that breaks this.</li><li>Sandboxes hold synthetic records, so build seats stay synthetic.</li></ul></div>
+    </div>
+
+    <p class="label">The bake-off: how models are ranked</p>
+    <div class="flow f6">
+      <div class="step"><i>1</i><b>Real tasks</b><span>Tasks from the pilot repository, each with hidden tests the model never sees.</span></div>
+      <div class="step"><i>2</i><b>Fresh copy</b><span>Each run starts from a clean copy of the repository.</span></div>
+      <div class="step"><i>3</i><b>Run each model</b><span>Several times per task, because models vary run to run.</span></div>
+      <div class="step"><i>4</i><b>Hidden tests</b><span>Added only after the model finishes, with the full regression suite.</span></div>
+      <div class="step"><i>5</i><b>Score</b><span>Pass rate, cost per passed task, time and consistency.</span></div>
+      <div class="step"><i>6</i><b>Pick</b><span>The cheapest that clears the 90% bar. The held-out set is never used here.</span></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="box"><h3>Why three cheap tries can win</h3><p class="txt">If a cheap model passes 60% of the time, three independent tries pass at least once 1 − 0.4³ = 93.6% of the time, which clears a 90% bar. At $0.04 a try, three tries cost $0.12, against $0.40 for one pass from a strong model. The allocator does this sum for every seat that has bake-off data.</p></div>
+      <div class="box"><h3>What the allocator returns</h3>
+<pre class="cmd">{
+  "decision": "allocate",
+  "seat": "implementer", "tier": "low",
+  "runtime": "claude", "model": "haiku",
+  "strategy": "best-of-3",
+  "projectedUsd": 0.75, "budgetLeftUsd": 3.73,
+  "reason": "Cheapest approach that clears
+             the 0.9 pass bar on this seat's bake-off."
+}</pre><p class="tiny" style="margin-top:8px">Illustrative: no bake-off has run yet, so today every seat gets its class default and its cost is flagged unknown.</p></div>
+    </div>
+
+    <p class="label">Spend</p>
+    <div class="grid g4">
+      <div class="box"><h3>$5 per outcome</h3><p class="txt">The ceiling for one outcome: every seat, every retry. People set it; agents never raise it.</p></div>
+      <div class="box"><h3>Projected before launch</h3><p class="txt">The Spend agent projects the outcome's cost per seat, with 25% added for retries, and the builder sees it before anything starts.</p></div>
+      <div class="box"><h3>Pause, never downgrade</h3><p class="txt">A projected overrun stops the run and goes to the builder. Quality below the risk floor is not on the menu.</p></div>
+      <div class="box"><h3>Unknown is unknown</h3><p class="txt">A runtime that reports no cost is recorded as unknown, never as zero, and Command Center counts those runs on their own.</p></div>
+    </div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-command-center">
+    <h2>Command Center</h2>
+    <p class="lede">Command Center is the part of Mission Control that shows what the loops are doing: every agent run, what passed, what it cost, and what the allocator would pick next. It is built from the run events Mission Control records after each dispatch.</p>
+    <div class="principle"><b>First principle</b><p>A builder running ten loops at once cannot read ten terminals.</p><span>So: every dispatch writes one run event, and Command Center turns them into one page: totals, each outcome against its budget, each seat and model, and the latest runs.</span></div>
+    <p class="flowtag">Mock with sample data</p>
+
+    <div class="ccm" aria-label="Command Center mock with sample data">
+      <div class="ccm-head"><b>Command Center</b><span class="ccm-note">Sample runs</span></div>
+      <p class="ccm-take">15 agent runs across 2 outcomes, and 73% passed. Known spend is $2.40, and 2 runs reported no cost, so true spend is higher.</p>
+      <div class="ccm-tiles">
+        <div><span>Agent runs</span><b>15</b></div>
+        <div><span>Passed, %</span><b>73</b></div>
+        <div><span>Known spend, USD</span><b>2.40</b></div>
+        <div><span>No cost reported</span><b class="warn-t">2</b></div>
+        <div><span>Failed or blocked</span><b class="bad-t">4</b></div>
+      </div>
+      <div class="ccm-row">
+        <div class="ccm-card">
+          <h3>By outcome · $5 budget each</h3>
+          <div class="scroll"><table class="mini">
+            <thead><tr><th>Outcome</th><th class="n">Runs</th><th class="n">Passed %</th><th class="n">Spend</th><th class="n">Budget left</th></tr></thead>
+            <tbody>
+              <tr><td>SAMPLE-1</td><td class="n">9</td><td class="n">89</td><td class="n">1.27</td><td class="n">3.73</td></tr>
+              <tr><td>SAMPLE-2</td><td class="n">6</td><td class="n bad-t">50</td><td class="n">1.13</td><td class="n">3.87</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="ccm-card">
+          <h3>Runs by seat and model</h3>
+          <div class="ccm-bars">
+            <div class="ccm-bar"><span>implementer · haiku</span><i><em style="width:40%"></em><u style="width:60%"></u></i><small>2 of 5</small></div>
+            <div class="ccm-bar"><span>outcome-lead · sonnet</span><i><em style="width:40%"></em></i><small>2 of 2</small></div>
+            <div class="ccm-bar"><span>spec · sonnet</span><i><em style="width:40%"></em></i><small>2 of 2</small></div>
+            <div class="ccm-bar"><span>verify-panel · opus</span><i><em style="width:20%"></em><u style="width:20%"></u></i><small>1 of 2</small></div>
+            <div class="ccm-bar"><span>implementer · codex</span><i><em style="width:20%"></em></i><small>1 of 1</small></div>
+            <div class="ccm-bar"><span>judge · gemini</span><i><em style="width:20%"></em></i><small>1 of 1</small></div>
+          </div>
+          <p class="ccm-legend"><span class="sw ok"></span>passed <span class="sw no"></span>failed, blocked or error</p>
+        </div>
+      </div>
+      <div class="ccm-card" style="margin-top:12px">
+        <h3>What the allocator picks now · low risk</h3>
+        <div class="scroll"><table class="mini">
+          <thead><tr><th>Seat</th><th>Data</th><th>Providers</th><th>Model</th><th>Decision</th><th>Flag</th></tr></thead>
+          <tbody>
+            <tr><td>outcome-lead</td><td>synthetic</td><td>anthropic</td><td>sonnet</td><td><span class="ccm-pill">allocate</span></td><td class="warn-t">Projected cost unknown</td></tr>
+            <tr><td>implementer</td><td>synthetic</td><td>anthropic, openai, google</td><td>haiku</td><td><span class="ccm-pill">allocate</span></td><td class="warn-t">Projected cost unknown</td></tr>
+            <tr><td>verify-panel</td><td>synthetic</td><td>anthropic</td><td>opus</td><td><span class="ccm-pill">allocate</span></td><td class="warn-t">Projected cost unknown</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <p class="label">How data reaches it</p>
+    <div class="flow f6">
+      <div class="step"><i>1</i><b>Dispatch</b><span>Mission Control starts an agent in Paradev.</span></div>
+      <div class="step"><i>2</i><b>Record</b><span>One run event per agent, appended to the event log.</span></div>
+      <div class="step"><i>3</i><b>Export</b><span>npm run command-center writes the runs file and the seats file.</span></div>
+      <div class="step"><i>4</i><b>Load</b><span>The two files load into the Command Center dashboard.</span></div>
+      <div class="step"><i>5</i><b>Read</b><span>Totals, outcomes, seats and runs recompute in the page.</span></div>
+      <div class="step"><i>6</i><b>Act</b><span>A builder spots a seat that fails or overspends and changes its route.</span></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="box"><h3>What it answers</h3><ul class="list"><li>Which outcomes are near their budget?</li><li>Which seat and model fails most?</li><li>Where is cost unknown?</li><li>What will the next dispatch use?</li></ul></div>
+      <div class="box"><h3>What it never shows</h3><ul class="list"><li>Patient data: run events carry metadata only.</li><li>An unknown cost as zero.</li><li>Sample runs without saying so.</li></ul></div>
+      <div class="box"><h3>Not automatic yet</h3><p class="txt">The upload step is manual. Next, Mission Control exports after each outcome closes, so the page is never more than one outcome behind.</p></div>
+    </div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-example">
+    <h2>A worked example</h2>
+    <p class="lede">One low-risk outcome from start to Released, using the runs Command Center's sample shows for it. The outcome: a budget override must reject invalid input instead of saving it. Times and costs are illustrative.</p>
+    <div class="grid g4">
+      <div class="box"><h3>Outcome</h3><p class="txt">SAMPLE-1: overrideBudget throws a RangeError for a negative, empty or non-numeric amount.</p></div>
+      <div class="box"><h3>Risk</h3><p class="txt">Low. Reversible, one service, no hard-gate topic. The service owner confirmed it.</p></div>
+      <div class="box"><h3>Budget</h3><p class="txt">$5. Spent $1.27 that was reported, plus two runs whose cost was not.</p></div>
+      <div class="box"><h3>Time</h3><p class="txt">About 50 minutes of agent time, plus the builder's two approvals.</p></div>
+    </div>
+    <p class="label">The runs, in order</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Time</th><th>Loop</th><th>Agent and model</th><th>What happened</th><th>Result</th><th>USD</th></tr></thead>
+      <tbody>
+        <tr><td>14:55</td><td>Allocation</td><td>Spend agent</td><td>Projected the outcome with retries; the builder approved the route</td><td>—</td><td>—</td></tr>
+        <tr><td>15:00</td><td>Outcome</td><td>Outcome lead · Sonnet, via Paradev</td><td>Opened workspace SAMPLE-1, wrote the packet, started Spec</td><td>pass</td><td>0.21</td></tr>
+        <tr><td>15:06</td><td>Outcome</td><td>Spec agent · Sonnet</td><td>One short spec block: the three invalid inputs, the error, the rollback</td><td>pass</td><td>0.18</td></tr>
+        <tr><td>15:12</td><td>Outcome</td><td>Eval agent · Sonnet</td><td>Five golden cases written as failing tests. Gate 1: the builder approved them</td><td>pass</td><td>0.16</td></tr>
+        <tr><td>15:18</td><td>Test and fix</td><td>Implementer · Haiku</td><td>Task 1, validation. Missed the empty string, so its case stayed red</td><td>fail</td><td>0.04</td></tr>
+        <tr><td>15:24</td><td>Test and fix</td><td>Implementer · Haiku</td><td>Second attempt: every task 1 case green</td><td>pass</td><td>0.05</td></tr>
+        <tr><td>15:30</td><td>Task</td><td>Implementer · Codex</td><td>Task 2, the error message, stacked on task 1. Every earlier case still green</td><td>pass</td><td>unknown</td></tr>
+        <tr><td>15:36</td><td>Lane</td><td>Verify panel · Opus, via Paradev</td><td>Read the diff and the sandbox evidence for the reviewed commit</td><td>pass</td><td>0.62</td></tr>
+        <tr><td>15:42</td><td>Lane</td><td>Judge · Gemini</td><td>Cross-vendor judge: PASS, no blocking notes</td><td>pass</td><td>unknown</td></tr>
+        <tr><td>15:45</td><td>Outcome</td><td>Builder and pilot reviewer</td><td>The reviewer signed off; the builder merged</td><td>—</td><td>—</td></tr>
+        <tr><td>15:48</td><td>Outcome</td><td>Ship agent · Haiku, via Paradev</td><td>Exact commit deployed, healthy, read-only smoke passed. Released</td><td>pass</td><td>0.01</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="box"><h3>Where the loop paid off</h3><p class="txt">The implementer's first try failed, and the test-and-fix loop caught it in seconds for four cents. Nobody reviewed a broken pull request.</p></div>
+      <div class="box"><h3>Where models were mixed</h3><p class="txt">Haiku and Codex built; Opus and Gemini judged. No vendor judged its own work, and the cheap seats did most of the runs.</p></div>
+      <div class="box"><h3>What Learn takes from it</h3><p class="txt">The missed empty string becomes a permanent golden case, so every later change to that function is checked for it.</p></div>
+    </div>
+    <p class="label">The write-back the Verify panel leaves</p>
+<pre class="cmd">Agent: verify-panel
+Outcome: SAMPLE-1
+Read: issue rev 7, commit 3f2a91c, sandbox pr-212
+Did: read the diff; ran 5 golden cases on the sandbox; started 2 judges (Opus, Gemini)
+Decided: PASS. Low risk, pilot phase: the named reviewer signs off before merge
+Evidence: sandbox pr-212 eval run, both judge verdicts
+Not verified: production behaviour (the Ship agent's step)
+Learned: the empty-string case was missing from the first draft of evals</pre>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-setup">
+    <h2>Setup</h2>
+    <p class="lede">What it takes to run the playbook for real: the agents as a plugin everyone installs, Paradev with access to the models, the guardrails that actually lock things, and Command Center. Each step names who does it.</p>
+    <div class="principle"><b>First principle</b><p>An instruction an agent can ignore is a suggestion. A setting it cannot change is a rule.</p><span>So: anything that must never happen, a merge by an agent, a write to production, patient data sent to the wrong vendor, is blocked by a setting outside the agent, not only by its prompt.</span></div>
+
+    <p class="label">The steps</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Step</th><th>Who</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>1 · Host the agents</td><td>Engineering</td><td>Put the playbook repository in Git. The agents are generated from three source files, the rules, the roster and the routing, and the build refuses a rule violation.</td></tr>
+        <tr><td>2 · Roll out to everyone</td><td>IT or engineering</td><td>Register the repository as a plugin marketplace in managed settings and turn the plugin on, so every builder runs the same agents.</td></tr>
+        <tr><td>3 · Connect Paradev</td><td>Engineering</td><td>Sign in, add hosts, give Paradev the model keys, and set one agent preset per runtime: Claude, Codex, Gemini.</td></tr>
+        <tr><td>4 · Lock the remote</td><td>Service owner</td><td>Branch protection on main, with the service owner as code owner. No production credentials in any Paradev workspace.</td></tr>
+        <tr><td>5 · Sandboxes</td><td>Service owner</td><td>Pull request environments with their own database and graph, seeded from the golden dataset.</td></tr>
+        <tr><td>6 · Connect Linear</td><td>Builder</td><td>Outcomes come from Linear, and every agent writes back to its issue.</td></tr>
+        <tr><td>7 · Set budgets</td><td>Builder with stakeholders</td><td>$5 per outcome to start, and a 90% pass bar. Agents never raise either.</td></tr>
+        <tr><td>8 · Run the bake-off</td><td>Builder</td><td>Once per seat, starting with the implementer. It spends real money, so it needs an explicit go.</td></tr>
+        <tr><td>9 · Start</td><td>Builder</td><td>Start Mission Control on one low-risk outcome, and watch Command Center.</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="grid g2" style="margin-top:12px">
+      <div class="box"><h3>Install and start</h3>
+<pre class="cmd">claude plugin marketplace add mjayanth/ai-playbook
+claude plugin install playbook@ai-playbook
+claude --agent playbook:mission-control</pre></div>
+      <div class="box"><h3>Roll out in managed settings</h3>
+<pre class="cmd">{
+  "extraKnownMarketplaces": {
+    "ai-playbook": {
+      "source": { "source": "github",
+                  "repo": "mjayanth/ai-playbook" } } },
+  "enabledPlugins": {
+    "playbook@ai-playbook": true }
+}</pre></div>
+      <div class="box"><h3>Paradev</h3>
+<pre class="cmd">superset auth login
+superset hosts list --json
+superset workspaces create     # one per outcome
+superset agents list --local --json</pre></div>
+      <div class="box"><h3>Spend, bake-off and Command Center</h3>
+<pre class="cmd">npm test                       # static checks, no model calls
+node tools/spend.mjs allocate --seat implementer --tier low
+npm run bakeoff -- --models fixture:good,fixture:bad   # free
+PLAYBOOK_ALLOW_SPEND=1 npm run bakeoff -- --live \
+  --models claude:haiku,claude:sonnet --runs 3
+npm run command-center         # data for Command Center</pre></div>
+    </div>
+    <p class="tiny" style="margin-top:8px">Everything above is in the <a href="https://github.com/mjayanth/ai-playbook">GitHub repository</a>. The bake-off ships with a small practice service, so it runs before you point it at your own code.</p>
+
+    <p class="label">What is enforced, and what is only instructed</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Rule</th><th>Enforced by</th></tr></thead>
+      <tbody>
+        <tr><td>Mission Control starts agents only through Paradev</td><td>It has no Agent tool</td></tr>
+        <tr><td>The Outcome lead cannot start its own Verify panel</td><td>Its tool list names only Spec, Eval and the Build pod</td></tr>
+        <tr><td>Leaf agents start nothing; judges write nothing</td><td>Tool lists, checked when the agents are generated</td></tr>
+        <tr><td>No agent merges or pushes to main</td><td>Branch protection. A guard hook also blocks it, for Claude Code agents only</td></tr>
+        <tr><td>Build edits stay inside the packet</td><td>The guard hook, for Claude Code agents. Other runtimes are limited by their Paradev workspace</td></tr>
+        <tr><td>No agent touches production</td><td>No production credentials in Paradev, kept true by the service owner</td></tr>
+        <tr><td>Model choice respects risk, data and budget</td><td>The allocator, which is tested code</td></tr>
+        <tr><td>Judges come from another vendor</td><td>The judge script refuses otherwise</td></tr>
+        <tr><td>Everything else an agent may not do</td><td>Instructions, checked by behavioural evals in the bake-off</td></tr>
+      </tbody>
+    </table></div>
+    <div class="warn" style="margin-top:12px"><h3>Not run yet</h3><p class="txt">The agents, the allocator, the guard and Command Center are built and pass their static checks. No agent has been dispatched through Paradev yet, no live bake-off has run, and whether Paradev reports cost per run is unchecked. The first pilot outcome settles all three.</p></div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-agents">
+    <h2>The agents</h2>
+    <p class="lede">Mission Control is the orchestrator. Builders run it themselves, and every builder can see it. It tracks who has which outcome and runs fifteen agents, all with one structure. How they start each other is under <a href="#orchestration">Agents of agents</a>.</p>
+    <div class="principle"><b>First principle</b><p>An agent that both builds and approves will approve its own mistakes. One that both plans and builds will skip the plan.</p><span>So: Each agent has one job and a written list of what it may not do. Mission Control sequences them and does none of their work.</span></div>
+    <div class="grid g3">
+      <div class="box s-mission"><h3>What every builder sees in Mission Control</h3><ul class="list"><li>Who has which outcome, and what is unassigned.</li><li>Every mission at its current step.</li><li>Each agent's status and last write-back.</li><li>Gates waiting on a person, the prioritization pipeline, and the scoreboard.</li></ul></div>
+      <div class="box s-risk"><h3>What only a builder does</h3><ul class="list"><li>Works the company list with stakeholders.</li><li>Picks outcomes and starts the run.</li><li>Edits and approves the golden dataset.</li><li>Merges, with the approvals the risk tier requires.</li><li>Follows their outcomes through the prioritization pipeline.</li></ul></div>
+      <div class="box s-data"><h3>One structure for every agent</h3><ul class="list"><li>Reads: the latest context, fetched at the start of the run.</li><li>Does: one bounded job.</li><li>Produces: one named artifact.</li><li>May not: a fixed list.</li><li>Hands to: the next agent.</li><li>Writes back: a record to the company graph.</li></ul></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="box s-build"><h3>Every agent is an agent of agents</h3><p class="txt">A agent may start its own sub-agents to do its bounded work: The Plan agent one per task to probe, the Eval agent one per case family, the Build pod a whole pod. The sub-agents inherit the same limits, and only the agent hands off and writes back.</p></div>
+      <div class="box s-gate"><h3>Model agnostic</h3><p class="txt">A seat is defined by its contract: what it reads, does, produces and may not do. Any model can fill it. Mission Control picks the model and effort for each run from the blast radius, and behavioural evals decide whether a model is fit for a seat.</p></div>
+    </div>
+    <p class="label">The orchestrator and the recorder</p>
+    <div class="agent"><div class="agent-h"><span class="call">Mission Control</span><span class="txt">Tracks who has what and runs the loop.</span></div><dl><div><dt>Reads</dt><dd>Linear, and every agent's write-back.</dd></div><div><dt>Does</dt><dd>Tracks who holds each outcome, gets a model for each seat from the allocator, starts each agent in Paradev, checks each hand-off is complete, records every run, and stops at every gate.</dd></div><div><dt>Produces</dt><dd>The live board, the packets issued, and a go or no-go at each gate.</dd></div><div><dt>May not</dt><dd>Write production code, merge, change a golden case, decide priority, or skip a gate.</dd></div><div><dt>Hands to</dt><dd>Each agent in turn, the builder for approvals, and the cross-functional prioritization pipeline for doubts and priority.</dd></div><div><dt>Writes back</dt><dd>Every routing decision and its reason.</dd></div></dl></div>
+    <div class="agent"><div class="agent-h"><span class="call">Context agent</span><span class="txt">Keeps the context current.</span></div><dl><div><dt>Reads</dt><dd>Every agent's write-back and every merge.</dd></div><div><dt>Does</dt><dd>Checks each write-back is complete, adds it to the company graph, and re-indexes the code after every merge.</dd></div><div><dt>Produces</dt><dd>The latest context, with a revision and a time on every item.</dd></div><div><dt>May not</dt><dd>Change what an agent claimed, serve context without a revision stamp, or delete history.</dd></div><div><dt>Hands to</dt><dd>All agents, at the start of every run.</dd></div><div><dt>Writes back</dt><dd>What was superseded and by what.</dd></div></dl></div>
+    <p class="label">The roster</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Call sign</th><th>Step</th><th>Its bounded work</th><th>It may not</th></tr></thead>
+      <tbody>
+        <tr><td>Mission Control</td><td>All</td><td>Track who has what, sequence the agents, hold the gates</td><td>Build, merge, or decide priority</td></tr>
+        <tr><td>Collect agent</td><td><a href="#collect">1 Collect</a></td><td>Keep the company-wide list and break items into outcomes</td><td>Rank the backlog or design a solution</td></tr>
+        <tr><td>Prioritize agent</td><td><a href="#prioritize">2 Prioritize</a></td><td>Keep the pipeline moving and the pool in the decided order</td><td>Decide the order or drop an item</td></tr>
+        <tr><td>Review agent</td><td><a href="#review">3 Review</a></td><td>Prepare the cross-functional review and record its decisions</td><td>Change a goal or re-rank the pool</td></tr>
+        <tr><td>Pick agent</td><td><a href="#pick">4 Pick</a></td><td>Sweep the outcomes a builder picked</td><td>Reorder the backlog or take another builder's outcome</td></tr>
+        <tr><td>Spend agent</td><td><a href="#models">Models and spend</a></td><td>Project each outcome's cost, suggest a model per seat, flag overruns</td><td>Raise a budget or go below a risk floor</td></tr>
+        <tr><td>Outcome lead</td><td><a href="#orchestration">5 to 7</a></td><td>Run Spec, Eval and the Build pod for one outcome, in its own Paradev workspace</td><td>Start its own Verify panel or Ship agent</td></tr>
+        <tr><td>Spec agent</td><td><a href="#spec">5 Specify</a></td><td>Write the spec, the architecture and the pseudo-code</td><td>Write production code or evals</td></tr>
+        <tr><td>Eval agent</td><td><a href="#spec">5 Specify</a></td><td>Build the evals for the outcome and for each task</td><td>Approve its own labels or lower a pass bar</td></tr>
+        <tr><td>Plan agent</td><td><a href="#plan">6 Plan</a></td><td>Write the tasks, decide which files change, and stack them per lane</td><td>Change scope or launch a collision</td></tr>
+        <tr><td>Build pod</td><td><a href="#build">7 Build</a></td><td>Build one lane into one pull request</td><td>Leave its files, merge, or approve itself</td></tr>
+        <tr><td>Verify panel</td><td><a href="#verify">8 Verify</a></td><td>Judge the lane and issue the decision card</td><td>Fix code or waive a hard gate</td></tr>
+        <tr><td>Ship agent</td><td><a href="#ship">9 Ship</a></td><td>Verify the commit, the deployment and the smoke</td><td>Write to production</td></tr>
+        <tr><td>Observe agent</td><td><a href="#observe">10 Observe</a></td><td>Record every run and keep the scoreboard</td><td>Change anything</td></tr>
+        <tr><td>Learn agent</td><td><a href="#learn">11 Learn</a></td><td>Turn each failure into a case, check or proposed rule</td><td>Ratify a rule</td></tr>
+        <tr><td>Context agent</td><td><a href="#context">Context</a></td><td>Keep the graph and the code index current</td><td>Alter a record or serve stale context</td></tr>
+      </tbody>
+    </table></div>
+    <p class="label">Inside the Build pod</p>
+    <p class="txt">The Build pod is a group of agents with roles of its own: integrator, architect, implementers, designer, QA and scribe. They are listed under <a href="#build">7 Build</a>.</p>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-context">
+    <h2>Context</h2>
+    <p class="lede">Every agent starts from the same two stores and ends by adding to one of them. The Context agent keeps both current.</p>
+    <div class="principle"><b>First principle</b><p>An agent acts on whatever context it is given, including context that went stale an hour ago.</p><span>So: every agent fetches the latest context at the start of each run, and every agent writes back when it finishes.</span></div>
+    <div class="grid g2">
+      <div class="box s-mission"><h3>Company Graph RAG</h3><p class="txt">What the company knows and has decided, stored as linked records.</p><ul class="list"><li>Outcomes, specs, golden cases and pass bars.</li><li>Decisions, rulings and the reasons for them.</li><li>Verdicts, decision cards and scoreboard rows.</li><li>Failures, lessons and overrides.</li><li>The links between them: this outcome, that spec, those cases, that pull request, that deployment.</li></ul></div>
+      <div class="box s-build"><h3>Git RAG</h3><p class="txt">What the code is right now, indexed for retrieval.</p><ul class="list"><li>Files, symbols and how they call each other.</li><li>Commits and pull requests, with what each one changed.</li><li>Which lanes are touching which files at this moment.</li><li>It answers the Plan agent's question: what will this task touch?</li></ul></div>
+    </div>
+    <p class="label">Keeping context latest</p>
+    <div class="grid g3">
+      <div class="box s-data"><h3>Fetch at the start of every run</h3><p class="txt">An agent never reuses context from an earlier run. Each retrieved item carries its revision and the time it was read.</p></div>
+      <div class="box s-gate"><h3>Refresh on every change</h3><p class="txt">The Context agent re-indexes the code after every merge and updates the graph on every write-back.</p></div>
+      <div class="box s-risk"><h3>Stop on stale</h3><p class="txt">If the code or a record has moved since the agent read it, the agent stops and fetches again before it acts.</p></div>
+    </div>
+    <p class="label">The write-back every agent makes</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Field</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td>Agent and mission</td><td>The agent's name and the outcome it worked on</td></tr>
+        <tr><td>What it read</td><td>The records and code revisions it used</td></tr>
+        <tr><td>What it did</td><td>The actions taken, in order</td></tr>
+        <tr><td>What it decided</td><td>The decision and the reason</td></tr>
+        <tr><td>Evidence</td><td>Links to tests, diffs, previews and results</td></tr>
+        <tr><td>Not verified</td><td>What it could not check, stated plainly</td></tr>
+        <tr><td>What it learned</td><td>Anything a later agent should know</td></tr>
+      </tbody>
+    </table></div>
+    <div class="warn" style="margin-top:12px"><h3>No write-back, no hand-off</h3><p class="txt">Mission Control does not start the next agent until the Context agent has accepted the write-back. If the Context agent is down, write-backs queue and replay in order, and a write-back sent twice is recorded once. Superseded records are kept and marked, so the history of a decision can always be read.</p></div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-systems">
+    <h2>System of systems</h2>
+    <p class="lede">The playbook runs on six systems. Each has one job, one loop and one kind of truth, and reaches the others only through written contracts.</p>
+    <div class="principle"><b>First principle</b><p>When two systems each keep their own copy of a fact, the copies drift and nobody can say which one is right.</p><span>So: Each system owns one kind of truth, and the others reach it through a written contract.</span></div>
+    <div class="scroll"><table>
+      <thead><tr><th>System</th><th>The truth it owns</th><th>Its own loop</th><th>How others reach it</th></tr></thead>
+      <tbody>
+        <tr><td>Direction</td><td>What matters, priority, blockers, status</td><td>Sweep, score, route</td><td>The tracker: issues and their relations</td></tr>
+        <tr><td>Law</td><td>How work may be done: the contract and dated rulings</td><td>Propose, ratify, amend</td><td>A versioned document only the builder merges</td></tr>
+        <tr><td>Execution</td><td>Work in flight: lanes, pods, branches</td><td>Launch, build, hand back</td><td>The packet in, one pull request out</td></tr>
+        <tr><td>Evidence</td><td>Whether work is good: specs, evals, verdicts, reports</td><td>Define, run, judge</td><td>The eval and the decision card</td></tr>
+        <tr><td>Runtime</td><td>What is really running, and how it behaves</td><td>Deploy, serve, emit</td><td>Deploy records and telemetry events</td></tr>
+        <tr><td>Learning</td><td>What we now know that we did not: scoreboard, retro, new cases</td><td>Catch, classify, reinforce</td><td>New golden cases and proposed rules</td></tr>
+      </tbody>
+    </table></div>
+    <p class="label">The contracts between them</p>
+    <div class="grid g3">
+      <div class="box s-mission"><h3>Outcome</h3><p class="txt">Direction to Evidence. What should become true.</p></div>
+      <div class="box s-mission"><h3>Spec and eval</h3><p class="txt">Evidence to Execution. What to build and how it will be judged.</p></div>
+      <div class="box s-gate"><h3>Packet</h3><p class="txt">Law and Evidence to Execution. Scope, grants, guardrails, stop rules.</p></div>
+      <div class="box s-build"><h3>Pull request</h3><p class="txt">Execution to Evidence. One per lane, with its proof.</p></div>
+      <div class="box s-risk"><h3>Decision card</h3><p class="txt">Evidence to Direction and Runtime. The verdict and what was missing.</p></div>
+      <div class="box s-data"><h3>Event</h3><p class="txt">Runtime to Learning. What happened, with enough detail to classify it.</p></div>
+    </div>
+    <div class="box soft" style="margin-top:12px"><h3>Work that crosses repositories</h3><p class="txt">The packet grants each repository explicitly. Durable documents live with the law, not in product code. Each repository gets its own branch, commit and pull request link. If a granted root is missing, the agent stops before planning.</p></div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-principles">
+    <h2>First principles</h2>
+    <p class="lede">Every rule in this model is derived from a small number of facts about agents and about software. If a rule cannot be traced to one of these, it should be questioned.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>What is true</th><th>What it forces</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td>Agents can produce more than builders can direct or review</td><td>Builders pull from a ranked pool; nothing is pushed onto them</td><td><a href="#pick">Pick</a></td></tr>
+        <tr><td>Priorities change every week</td><td>A cross-functional pipeline that never stops; work in flight is not reshuffled</td><td><a href="#prioritize">Prioritize</a></td></tr>
+        <tr><td>A request describes a symptom</td><td>Rewrite it as an observable outcome before planning</td><td><a href="#collect">Collect</a></td></tr>
+        <tr><td>An agent has no memory and finite context</td><td>Spec, architecture, evals and written hand-offs; nothing lives in chat</td><td><a href="#spec">Specify</a></td></tr>
+        <tr><td>A build cannot be judged against a target written afterwards</td><td>Evals are written before the build, for the outcome and for each task</td><td><a href="#spec">Specify</a></td></tr>
+        <tr><td>Review and merge are slower than writing code</td><td>Probe for collisions, stack tasks, limit pull requests</td><td><a href="#plan">Plan</a></td></tr>
+        <tr><td>The later a mistake is caught, the more it costs</td><td>Inner loops close to the work; gates further out</td><td><a href="#build">Build</a></td></tr>
+        <tr><td>An agent asked if its own work is done says yes</td><td>Builders, judges and the orchestrator are separate</td><td><a href="#verify">Verify</a></td></tr>
+        <tr><td>Agents are not deterministic</td><td>Batches and pass rates for judged checks; fixed rules for safety</td><td><a href="#verify">Verify</a></td></tr>
+        <tr><td>A test against a mock cannot find a failure between two real services</td><td>Evals run on a live sandbox per pull request, with its own database, graph and APIs</td><td><a href="#verify">Verify</a></td></tr>
+        <tr><td>Agents report successes that did not happen</td><td>Released means deployed, healthy and smoke-tested. Closed means the outcome was measured.</td><td><a href="#ship">Ship</a></td></tr>
+        <tr><td>Reversibility decides how much freedom is safe</td><td>Risk tiers, hard gates, autonomy that widens only on evidence</td><td><a href="#collect">Collect</a>, <a href="#learn">Learn</a></td></tr>
+        <tr><td>A working agent and a dead one look the same from outside</td><td>Traces at five levels and a scoreboard on the whole system</td><td><a href="#observe">Observe</a></td></tr>
+        <tr><td>Context goes stale as soon as code or a decision changes</td><td>Fetch the latest at every run; write back at the end</td><td><a href="#context">Context</a></td></tr>
+        <tr><td>A failure fixed in one place returns in another</td><td>Every failure becomes a permanent case or rule</td><td><a href="#learn">Learn</a></td></tr>
+      </tbody>
+    </table></div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+    </main>
+    <p class="footer">Jay's AI Playbook for Enterprises. Text under CC BY 4.0, code under MIT, at <a href="https://github.com/mjayanth/ai-playbook">github.com/mjayanth/ai-playbook</a>. The steps, gates and scoreboard come from a working contract. The step names, the pull model, the context layer, the telemetry levels and the golden dataset format were written for this page.</p>
+  </div>
+</div>
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('#nav a'));
+  var side = document.querySelector('.side');
+  var sections = [].slice.call(document.querySelectorAll('.view'));
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var current = '';
+
+  function sectionFor(id) { return document.getElementById('view-' + id); }
+
+  function setActive(id) {
+    if (id === current) return;
+    current = id;
+    links.forEach(function (a) {
+      if (a.getAttribute('href') === '#' + id) {
+        a.setAttribute('aria-current', 'true');
+        // keep the highlighted link in view inside the sidebar without moving the page
+        var top = a.offsetTop, bottom = top + a.offsetHeight;
+        if (top < side.scrollTop) side.scrollTop = top - 8;
+        else if (bottom > side.scrollTop + side.clientHeight) side.scrollTop = bottom - side.clientHeight + 8;
+        var left = a.offsetLeft, right = left + a.offsetWidth;
+        if (left < side.scrollLeft) side.scrollLeft = left - 8;
+        else if (right > side.scrollLeft + side.clientWidth) side.scrollLeft = right - side.clientWidth + 8;
+      } else a.removeAttribute('aria-current');
+    });
+  }
+
+  function go(id, smooth) {
+    var el = sectionFor(id);
+    if (!el) return false;
+    // The page is long, so a far jump is instant. Only a short hop is animated.
+    var distance = Math.abs(el.getBoundingClientRect().top);
+    var how = smooth && !calm && distance < window.innerHeight * 1.5 ? 'smooth' : 'auto';
+    if (id === 'overview') window.scrollTo({ top: 0, behavior: how });
+    else el.scrollIntoView({ behavior: how, block: 'start' });
+    setActive(id);
+    return true;
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.charAt(0) !== '#') return;
+    var id = href.slice(1);
+    if (!sectionFor(id)) return;
+    e.preventDefault();
+    go(id, true);
+    try { history.replaceState(null, '', '#' + id); } catch (err) { /* the hash is optional */ }
+  });
+
+  // highlight the section that is under the top of the reading area
+  if ('IntersectionObserver' in window) {
+    var showing = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { showing[en.target.id] = en.isIntersecting; });
+      for (var i = 0; i < sections.length; i++) {
+        if (showing[sections[i].id]) { setActive(sections[i].id.replace('view-', '')); return; }
+      }
+    }, { rootMargin: '-12% 0px -78% 0px' });
+    sections.forEach(function (sec) { io.observe(sec); });
+  }
+
+  var start = (location.hash || '').slice(1);
+  if (start && sectionFor(start) && start !== 'overview') go(start, false);
+  setActive(start && sectionFor(start) ? start : 'overview');
+})();
+</script>

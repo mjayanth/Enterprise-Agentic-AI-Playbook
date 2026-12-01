@@ -1,0 +1,6 @@
+{
+  "name": "playbook",
+  "version": "0.1.0",
+  "description": "The playbook as agents: Mission Control and the slice-1 agents for specify, eval, build, verify and ship, with guard hooks and a cross-family judge.",
+  "author": { "name": "Jay" }, "homepage": "https://mjayanth.github.io/ai-playbook/", "license": "MIT"
+}
