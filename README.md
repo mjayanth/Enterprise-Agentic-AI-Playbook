@@ -1,10 +1,10 @@
-# Jay's AI Playbook for Enterprises
+# Enterprise Agentic AI Playbook
 
 **Anyone can build. Engineering makes it scale.**
 
 A playbook for building with AI agents across a company, and the agents to run it. Every step runs as a loop with an exit test, a cap and a way back, so agents can try again cheaply and nothing ships on a single guess.
 
-- **Read the playbook:** https://mjayanth.github.io/ai-playbook/
+- **Read the playbook:** https://mjayanth.github.io/Enterprise-Agentic-AI-Playbook/
 - **Run the agents:** this repository is a Claude Code plugin marketplace, and every agent is also written to `AGENTS.md` for Codex, Gemini and other runtimes.
 
 ## What is in it
@@ -49,11 +49,11 @@ node tools/command-center.mjs export --sample
 ## Install the agents in Claude Code
 
 ```bash
-claude plugin marketplace add mjayanth/ai-playbook
+claude plugin marketplace add mjayanth/Enterprise-Agentic-AI-Playbook
 ```
 
 ```bash
-claude plugin install playbook@ai-playbook
+claude plugin install playbook@enterprise-agentic-ai-playbook
 ```
 
 ```bash
@@ -65,9 +65,9 @@ To give every builder in a company the same agents, add the marketplace to manag
 ```json
 {
   "extraKnownMarketplaces": {
-    "ai-playbook": { "source": { "source": "github", "repo": "mjayanth/ai-playbook" } }
+    "enterprise-agentic-ai-playbook": { "source": { "source": "github", "repo": "mjayanth/Enterprise-Agentic-AI-Playbook" } }
   },
-  "enabledPlugins": { "playbook@ai-playbook": true }
+  "enabledPlugins": { "playbook@enterprise-agentic-ai-playbook": true }
 }
 ```
 

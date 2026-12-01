@@ -1,6 +1,6 @@
 <!-- Generated from playbook/roster.mjs, playbook/routing.mjs and playbook/core.md. Do not edit. Edit the source and run npm run build. -->
 
-# AI playbook agents
+# Enterprise Agentic AI Playbook agents
 
 This file serves runtimes that read AGENTS.md, such as Codex CLI and Gemini CLI. Claude Code uses the plugin in plugin/ instead. Both are generated from the same source.
 

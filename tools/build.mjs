@@ -117,7 +117,7 @@ function agentsMd() {
   });
   return [
     STAMP,
-    '# AI playbook agents',
+    '# Enterprise Agentic AI Playbook agents',
     'This file serves runtimes that read AGENTS.md, such as Codex CLI and Gemini CLI. Claude Code uses the plugin in plugin/ instead. Both are generated from the same source.',
     'To run one agent on another runtime, start the runtime in the repository and tell it which agent it is, for example: "Act as the implementer agent in AGENTS.md for task 3 of .playbook/packet.json."',
     '## Routing',

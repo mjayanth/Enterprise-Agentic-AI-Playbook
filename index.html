@@ -1,8 +1,9 @@
-<title>Jay's AI Playbook for Enterprises</title>
+<meta charset="utf-8">
+<title>Enterprise Agentic AI Playbook</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="A loop-execution playbook for building with AI agents across an enterprise: two flows, agents of agents, multi-model routing and spend, Command Center, a worked example and setup.">
-<meta property="og:title" content="Jay's AI Playbook for Enterprises">
+<meta property="og:title" content="Enterprise Agentic AI Playbook">
 <meta property="og:description" content="Anyone can build. Engineering makes it scale. A playbook for running AI agents in loops, with gates, evidence and a budget.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -292,12 +293,32 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 1000px) { .g5.parts { grid-template-columns: 1fr; } }
 .sw.ok { background: var(--accent); } .sw.no { background: var(--line-strong); }
 .ccm-pill { font-size: 11.5px; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px; }
+
+/* ---- two independent scroll columns, and a sidebar that folds to a rail ---- */
+.side-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 4px 12px 12px; }
+.side-top .side-title { margin: 0; }
+.side-btn { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 10px; background: var(--panel-soft); color: var(--text); font: 600 16px/1 var(--sans); cursor: pointer; }
+.side-btn:hover { background: var(--line); }
+@media (min-width: 941px) {
+  html, body { height: 100%; }
+  body { overflow: hidden; padding-block: 0; padding-left: 0; padding-right: 0; }
+  .wrap.shell { max-width: none; height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); gap: 0; grid-template-columns: 264px minmax(0, 1fr); transition: grid-template-columns .2s ease; }
+  .side { position: static; height: 100%; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding: 20px 10px 32px max(12px, env(safe-area-inset-left, 0px)); border-right: 1px solid var(--line); }
+  .content { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 24px max(32px, env(safe-area-inset-right, 0px)) 48px 44px; }
+  .content > main, .content > .footer { max-width: 1060px; }
+  .shell.collapsed { grid-template-columns: 60px minmax(0, 1fr); }
+  .shell.collapsed .side { overflow: hidden; padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: 10px; }
+  .shell.collapsed .side-title, .shell.collapsed .side-gh, .shell.collapsed #nav { display: none; }
+  .shell.collapsed .side-top { justify-content: center; margin: 4px 0 0; }
+}
+@media (max-width: 940px) { .side-top { display: contents; } .side-btn { display: none; } }
+@media (prefers-reduced-motion: reduce) { .wrap.shell { transition: none; } }
 </style>
 
 <div class="wrap shell">
   <aside class="side" aria-label="Sections">
-    <p class="side-title">Jay's AI Playbook</p>
-    <p class="side-gh"><a href="https://github.com/mjayanth/ai-playbook">Agents and code on GitHub ↗</a></p>
+    <div class="side-top"><p class="side-title">Enterprise Agentic AI Playbook</p><button class="side-btn" id="side-toggle" type="button" aria-controls="nav" aria-expanded="true" aria-label="Hide sections" title="Hide sections">«</button></div>
+    <p class="side-gh"><a href="https://github.com/mjayanth/Enterprise-Agentic-AI-Playbook">Agents and code on GitHub ↗</a></p>
     <nav id="nav">
       <a href="#overview"><span class="nm">Overview</span></a>
       <a href="#loops"><span class="nm">Loop execution</span></a>
@@ -1344,17 +1365,17 @@ Learned: the empty-string case was missing from the first draft of evals</pre>
 
     <div class="grid g2" style="margin-top:12px">
       <div class="box"><h3>Install and start</h3>
-<pre class="cmd">claude plugin marketplace add mjayanth/ai-playbook
-claude plugin install playbook@ai-playbook
+<pre class="cmd">claude plugin marketplace add mjayanth/Enterprise-Agentic-AI-Playbook
+claude plugin install playbook@enterprise-agentic-ai-playbook
 claude --agent playbook:mission-control</pre></div>
       <div class="box"><h3>Roll out in managed settings</h3>
 <pre class="cmd">{
   "extraKnownMarketplaces": {
-    "ai-playbook": {
+    "enterprise-agentic-ai-playbook": {
       "source": { "source": "github",
-                  "repo": "mjayanth/ai-playbook" } } },
+                  "repo": "mjayanth/Enterprise-Agentic-AI-Playbook" } } },
   "enabledPlugins": {
-    "playbook@ai-playbook": true }
+    "playbook@enterprise-agentic-ai-playbook": true }
 }</pre></div>
       <div class="box"><h3>Paradev</h3>
 <pre class="cmd">superset auth login
@@ -1369,7 +1390,7 @@ PLAYBOOK_ALLOW_SPEND=1 npm run bakeoff -- --live \
   --models claude:haiku,claude:sonnet --runs 3
 npm run command-center         # data for Command Center</pre></div>
     </div>
-    <p class="tiny" style="margin-top:8px">Everything above is in the <a href="https://github.com/mjayanth/ai-playbook">GitHub repository</a>. The bake-off ships with a small practice service, so it runs before you point it at your own code.</p>
+    <p class="tiny" style="margin-top:8px">Everything above is in the <a href="https://github.com/mjayanth/Enterprise-Agentic-AI-Playbook">GitHub repository</a>. The bake-off ships with a small practice service, so it runs before you point it at your own code.</p>
 
     <p class="label">What is enforced, and what is only instructed</p>
     <div class="scroll"><table>
@@ -1519,13 +1540,32 @@ npm run command-center         # data for Command Center</pre></div>
   </section>
 
     </main>
-    <p class="footer">Jay's AI Playbook for Enterprises. Text under CC BY 4.0, code under MIT, at <a href="https://github.com/mjayanth/ai-playbook">github.com/mjayanth/ai-playbook</a>. The steps, gates and scoreboard come from a working contract. The step names, the pull model, the context layer, the telemetry levels and the golden dataset format were written for this page.</p>
+    <p class="footer">Enterprise Agentic AI Playbook. Text under CC BY 4.0, code under MIT, at <a href="https://github.com/mjayanth/Enterprise-Agentic-AI-Playbook">github.com/mjayanth/Enterprise-Agentic-AI-Playbook</a>. The steps, gates and scoreboard come from a working contract. The step names, the pull model, the context layer, the telemetry levels and the golden dataset format were written for this page.</p>
   </div>
 </div>
 <script>
 (function () {
   var links = [].slice.call(document.querySelectorAll('#nav a'));
   var side = document.querySelector('.side');
+  var shell = document.querySelector('.wrap.shell');
+  var content = document.querySelector('.content');
+  var toggle = document.getElementById('side-toggle');
+  // On wide screens the content column scrolls on its own; on narrow ones the page does.
+  function pane() {
+    var o = content ? getComputedStyle(content).overflowY : '';
+    return o === 'auto' || o === 'scroll' ? content : null;
+  }
+  function setCollapsed(on) {
+    if (!shell || !toggle) return;
+    shell.classList.toggle('collapsed', on);
+    toggle.setAttribute('aria-expanded', on ? 'false' : 'true');
+    toggle.setAttribute('aria-label', on ? 'Show sections' : 'Hide sections');
+    toggle.title = on ? 'Show sections' : 'Hide sections';
+    toggle.textContent = on ? '»' : '«';
+    try { localStorage.setItem('side-collapsed', on ? '1' : '0'); } catch (err) { /* optional */ }
+  }
+  if (toggle) toggle.addEventListener('click', function () { setCollapsed(!shell.classList.contains('collapsed')); });
+  try { if (localStorage.getItem('side-collapsed') === '1') setCollapsed(true); } catch (err) { /* optional */ }
   var sections = [].slice.call(document.querySelectorAll('.view'));
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var current = '';
@@ -1555,7 +1595,8 @@ npm run command-center         # data for Command Center</pre></div>
     // The page is long, so a far jump is instant. Only a short hop is animated.
     var distance = Math.abs(el.getBoundingClientRect().top);
     var how = smooth && !calm && distance < window.innerHeight * 1.5 ? 'smooth' : 'auto';
-    if (id === 'overview') window.scrollTo({ top: 0, behavior: how });
+    var sc = pane();
+    if (id === 'overview') (sc || window).scrollTo({ top: 0, behavior: how });
     else el.scrollIntoView({ behavior: how, block: 'start' });
     setActive(id);
     return true;

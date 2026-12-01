@@ -2,3 +2,4 @@ node_modules/
 telemetry/
 bakeoff/results/
 .DS_Store
+.claude/

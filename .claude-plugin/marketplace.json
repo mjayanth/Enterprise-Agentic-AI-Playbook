@@ -1,7 +1,7 @@
 {
-  "name": "ai-playbook",
+  "name": "enterprise-agentic-ai-playbook",
   "owner": { "name": "Jay" },
-  "metadata": { "description": "Jay's AI Playbook for Enterprises as installable agents, for every builder." },
+  "metadata": { "description": "The Enterprise Agentic AI Playbook as installable agents, for every builder." },
   "plugins": [
     {
       "name": "playbook",
