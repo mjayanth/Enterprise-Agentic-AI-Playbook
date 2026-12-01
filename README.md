@@ -20,6 +20,7 @@ A playbook for building with AI agents across a company, and the agents to run i
 | `playbook/roster.mjs` | Each agent: what it reads, does, produces, may not do, hands to and writes back, plus its model class, tools, the agents it may call, and its checks | Yes |
 | `playbook/routing.mjs` | Model routing: class to model per runtime, data class per seat, which vendors may hold patient data | Yes |
 | `playbook/spend.mjs` | Budgets and the pass bar. People set these; agents never raise them | Yes |
+| `playbook/prices.mjs` | Prices per model, used to estimate cost from tokens when a runtime reports none | Yes, keep current |
 | `tools/build.mjs` | Generates the agent files from the files above, and refuses to build a rule violation | Rarely |
 | `tools/spend.mjs` | The allocator, the event log (runs, infra, gates) and the spend report | Rarely |
 | `tools/collisions.mjs` | Collision check from the code's import graph, used at Plan | Rarely |
@@ -125,7 +126,7 @@ Point the tasks in `bakeoff/tasks.mjs` at your own service to rank models on you
 
 ## Status
 
-Eleven agents, the allocator, the guard and scope check, the collision check, the judge script, the bake-off harness and the Command Center export are built and pass 49 static checks (`npm test`). Not yet done:
+Eleven agents, the allocator, the guard and scope check, the collision check, the judge script, the bake-off harness and the Command Center export are built and pass 53 static checks (`npm test`). Not yet done:
 
 - No agent has been dispatched through Paradev, and whether Paradev reports cost per run is unchecked.
 - No live bake-off has run, so Codex and Gemini models are unset and behavioural checks are marked `not-run`. The two bundled tasks are public and test the harness only; a real ranking needs at least 10 private tasks.

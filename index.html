@@ -253,6 +253,8 @@ tbody tr:first-child td { border-top: 0; }
 .box > .flowtag { margin-bottom: 10px; }
 
 /* ---- playbook additions ---- */
+.costline { display: flex; gap: 10px; align-items: baseline; margin: -2px 0 14px; font-size: 13px; color: var(--muted); max-width: 80ch; }
+.costline b { flex: none; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .cta a { display: inline-block; padding: 9px 16px; border-radius: 999px; background: var(--panel-soft); color: var(--text); text-decoration: none; font-weight: 500; font-size: 13.5px; }
 .cta a:hover { background: var(--line); }
@@ -260,7 +262,7 @@ tbody tr:first-child td { border-top: 0; }
 .cta a.cta-main:hover { opacity: .88; background: var(--text); }
 table.raci td:not(:first-child), table.raci th:not(:first-child) { text-align: center; white-space: nowrap; }
 table.raci td:not(:first-child) { color: var(--text); font-weight: 500; }
-table.raci { min-width: 1000px; }
+table.raci { min-width: 1100px; }
 table.raci td:first-child { min-width: 240px; }
 .gloss { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; margin: 0; }
 @media (max-width: 760px) { .gloss { grid-template-columns: 1fr; } }
@@ -337,6 +339,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
       <a href="#overview"><span class="nm">Overview</span></a>
       <a href="#start"><span class="nm">Start here</span></a>
       <a href="#loops"><span class="nm">Loop execution</span></a>
+      <a href="#spend"><span class="nm">Spend control</span></a>
       <p class="side-h">Cross-functional flow</p>
       <a href="#collect"><span class="num">1</span><span class="nm">Collect</span></a>
       <a href="#prioritize"><span class="num">2</span><span class="nm">Prioritize</span></a>
@@ -371,7 +374,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="view" id="view-overview">
     <header class="top">
       <h1>Anyone can build. Engineering makes it scale.</h1>
-      <p class="sub">An outcome owner can sit in any team: operations, growth, support or engineering. You do not need a computer science degree to be one. Every outcome owner works the same way, through two loops. In the cross-functional loop, outcome owners and stakeholders decide what matters. In the Mission Control loop, an outcome owner picks an outcome and runs it to proof with agents. Engineering keeps the guardrails every outcome owner shares: the agents, the gates and the context. Every step runs as a loop with an exit test, a cap and a way back, so agents can try again cheaply and nothing ships on a single guess.</p>
+      <p class="sub">An outcome owner can sit in any team: operations, growth, support or engineering. You do not need a computer science degree to be one. Every outcome owner works the same way, through two loops. In the cross-functional loop, outcome owners and stakeholders decide what matters. In the Mission Control loop, an outcome owner picks an outcome and runs it to proof with agents. Engineering keeps the guardrails every outcome owner shares: the agents, the gates and the context. Every step runs as a loop with an exit test, a cap and a way back, so agents can try again cheaply and nothing ships on a single guess. Every outcome has a budget and a measured return.</p>
       <p class="cta"><a class="cta-main" href="#start">New here? Start here</a><a href="https://mjayanth.github.io/Enterprise-Agentic-AI-Playbook/architecture.html">Architecture diagram ↗</a></p>
     </header>
     <figure>
@@ -448,14 +451,14 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 
           <!-- steps -->
           <a class="node" href="#collect"><rect class="b" rx="12" x="50" y="130" width="170" height="72"/><text class="nt" x="66" y="163">1 · Collect</text><text class="ns" x="66" y="183">Everything that needs doing</text></a>
-          <a class="node" href="#prioritize"><rect class="b" rx="12" x="255" y="130" width="170" height="72"/><text class="nt" x="271" y="163">2 · Prioritize</text><text class="ns" x="271" y="183">Always running</text></a>
-          <a class="node" href="#review"><rect class="b" rx="12" x="170" y="226" width="170" height="60"/><text class="nt" x="186" y="252">3 · Review</text><text class="ns" x="186" y="271">Results against goals</text></a>
-          <a class="node" href="#pick"><rect class="b" rx="12" x="460" y="130" width="170" height="72"/><text class="nt" x="476" y="163">4 · Pick</text><text class="ns" x="476" y="183">Outcome owner picks, sweep runs</text></a>
+          <a class="node" href="#prioritize"><rect class="b" rx="12" x="255" y="130" width="170" height="72"/><text class="nt" x="271" y="163">2 · Prioritize</text><text class="ns" x="271" y="183">Value against cost</text></a>
+          <a class="node" href="#review"><rect class="b" rx="12" x="170" y="226" width="170" height="60"/><text class="nt" x="186" y="252">3 · Review</text><text class="ns" x="186" y="271">Results, cost, value</text></a>
+          <a class="node" href="#pick"><rect class="b" rx="12" x="460" y="130" width="170" height="72"/><text class="nt" x="476" y="163">4 · Pick</text><text class="ns" x="476" y="183">Owner picks, sees cost</text></a>
           <a class="node" href="#spec"><rect class="b" rx="12" x="665" y="130" width="170" height="72"/><text class="nt" x="681" y="163">5 · Specify</text><text class="ns" x="681" y="183">Spec, architecture, evals</text></a>
           <a class="node" href="#plan"><rect class="b" rx="12" x="870" y="130" width="170" height="72"/><text class="nt" x="886" y="163">6 · Plan</text><text class="ns" x="886" y="183">Writes and stacks tasks</text></a>
           <a class="node" href="#verify"><rect class="b" rx="12" x="500" y="499" width="170" height="72"/><text class="nt" x="516" y="532">8 · Verify</text><text class="ns" x="516" y="552">Judged by others</text></a>
           <a class="node" href="#ship"><rect class="b" rx="12" x="280" y="499" width="170" height="72"/><text class="nt" x="296" y="532">9 · Ship</text><text class="ns" x="296" y="552">Deployed and proven</text></a>
-          <a class="node" href="#observe"><rect class="b" rx="12" x="50" y="499" width="180" height="72"/><text class="nt" x="66" y="532">10 · Observe</text><text class="ns" x="66" y="552">Traces and scoreboard</text></a>
+          <a class="node" href="#observe"><rect class="b" rx="12" x="50" y="499" width="180" height="72"/><text class="nt" x="66" y="532">10 · Observe</text><text class="ns" x="66" y="552">Traces, spend, scoreboard</text></a>
           <a class="node" href="#learn"><rect class="b" rx="12" x="50" y="355" width="190" height="72"/><text class="nt" x="66" y="388">11 · Learn</text><text class="ns" x="66" y="408">Failures become checks</text></a>
           <a class="node" href="#build"><rect class="b" rx="12" x="730" y="450" width="260" height="170"/><text class="nt" x="746" y="482">7 · Build</text><text class="ns" x="826" y="482">inner loops</text>
             <rect class="pill-r" rx="8" x="746" y="498" width="228" height="30"/><text class="pill-t" x="758" y="518">↻  test, fix · seconds</text>
@@ -520,6 +523,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     <p class="label">Running the playbook</p>
     <div class="grid g3 cards">
       <a class="box" href="#loops"><h3>Loop execution</h3><p class="txt">Seven nested loops, each with an exit test, a cap and a way back.</p></a>
+      <a class="box" href="#spend"><h3>Spend control</h3><p class="txt">A budget and a measured return for every outcome, weighed when work is chosen and held before every run.</p></a>
       <a class="box" href="#orchestration"><h3>Agents of agents</h3><p class="txt">Mission Control dispatches parent agents in Paradev; each starts only the sub-agents its contract names.</p></a>
       <a class="box" href="#models"><h3>Models and spend</h3><p class="txt">Any vendor in any seat, ranked by a bake-off and chosen per run within a $5 budget per outcome.</p></a>
       <a class="box" href="#command-center"><h3>Command Center</h3><p class="txt">Every run, pass and dollar on one page.</p></a>
@@ -597,13 +601,13 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
           <text class="ns" x="168" y="354">three attempts, then stop and ask</text>
 
           <rect class="ring side" rx="16" x="740" y="16" width="280" height="200"/>
-          <text class="nt" x="760" y="46">Allocation loop</text>
-          <text class="ns" x="760" y="68">Runs before every dispatch</text>
+          <text class="nt" x="760" y="46">Spend loop</text>
+          <text class="ns" x="760" y="68">Before every dispatch, after every run</text>
           <text class="ns" x="760" y="94">1 · Which seat, which risk tier?</text>
           <text class="ns" x="760" y="114">2 · Cheapest model that clears the bar</text>
           <text class="ns" x="760" y="134">3 · Project cost against budget left</text>
-          <text class="ns" x="760" y="154">4 · Allocate, or pause for the outcome owner</text>
-          <text class="ns" x="760" y="186">Never below the risk floor to fit a budget</text>
+          <text class="ns" x="760" y="154">4 · Allocate, confirm, or pause</text>
+          <text class="ns" x="760" y="186">Then record the cost, and compare with value</text>
 
           <rect class="ring side" rx="16" x="740" y="254" width="280" height="200"/>
           <text class="nt" x="760" y="284">Learning loop</text>
@@ -655,9 +659,71 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     <p class="totop"><a href="#overview">↑ Back to top</a></p>
   </section>
 
+  <section class="view" id="view-spend">
+    <h2>Spend control</h2>
+    <p class="lede">Every outcome has a budget and a measured return. Spend is weighed when work is chosen, checked before every agent starts, recorded after every run, and compared with the value delivered when results are reviewed. It is not a report that arrives after the money is gone.</p>
+    <div class="principle"><b>First principle</b><p>Cost that is only seen after the work is done cannot change which work gets done.</p><span>So: the projected cost sits beside every outcome when it is ranked and picked, the allocator holds the budget before each run, and Review compares what was spent with what it bought.</span></div>
+
+    <p class="label">Where spend is decided</p>
+    <div class="flow f6">
+      <div class="step"><i>1 · COLLECT</i><b>Cost of the problem</b><span>Hours lost, queue length or errors per week, written down before anything is built.</span></div>
+      <div class="step"><i>2 · PRIORITIZE</i><b>Value against cost</b><span>The Spend agent's projection sits beside each outcome as stakeholders rank.</span></div>
+      <div class="step"><i>4 · PICK</i><b>Projection shown</b><span>The outcome owner sees the expected cost and the budget it draws on before committing.</span></div>
+      <div class="step"><i>DISPATCH</i><b>Allocate, confirm or pause</b><span>Before every agent: cheapest model that clears the bar; confirm when cost is unknown; pause on an overrun.</span></div>
+      <div class="step"><i>EVERY RUN</i><b>Recorded</b><span>Model, infrastructure and waiting time, each marked reported, estimated or unknown.</span></div>
+      <div class="step"><i>3 · REVIEW</i><b>Cost against value</b><span>What each outcome spent next to what it saved, so the next ranking learns from it.</span></div>
+    </div>
+
+    <p class="label">The budget hierarchy</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Level</th><th>Set by</th><th>Starting value</th><th>How it is held</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Company, per month</td><td>Stakeholders</td><td>The sum of team budgets</td><td>Reviewed monthly with the spend owner</td><td>Roadmap</td></tr>
+        <tr><td>Team, per month</td><td>Stakeholders, with the spend owner</td><td>Set per team, for example $400</td><td>Checked before each launch; alerts at 50%, 80% and 100%</td><td>Roadmap</td></tr>
+        <tr><td>Outcome</td><td>Outcome owner proposes; raised only as below</td><td>$5 of model spend</td><td>The allocator pauses a projected overrun and never downgrades below the risk floor to fit</td><td>Built</td></tr>
+        <tr><td>Single run</td><td>The spend owner</td><td>$1.50 and 60 minutes</td><td>The run is stopped, so a stuck loop cannot drain the outcome</td><td>Roadmap</td></tr>
+      </tbody>
+    </table></div>
+
+    <p class="label">Raising a budget</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Projected spend for one outcome</th><th>Who decides</th></tr></thead>
+      <tbody>
+        <tr><td>Within its budget</td><td>Nobody further. The outcome owner confirms if any cost is unknown.</td></tr>
+        <tr><td>Up to $25</td><td>The service owner raises the outcome's budget, with the reason on the issue.</td></tr>
+        <tr><td>Above $25</td><td>Stakeholders, through Prioritize, where it competes with other work on value against cost.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="tiny" style="margin-top:8px">No agent raises a budget, ever. Thresholds are starting values for the pilot.</p>
+
+    <p class="label">Unit economics</p>
+    <div class="grid g3">
+      <div class="box"><h3>Cost per outcome</h3><p class="txt">Model and infrastructure spend in dollars, people's time in hours, kept apart and never merged into one number.</p></div>
+      <div class="box"><h3>Cost per passed task</h3><p class="txt">By seat and model, measured in real runs and compared with the bake-off's figure. A widening gap is a routing problem.</p></div>
+      <div class="box"><h3>Cost against value</h3><p class="txt">Spend next to the hours or queue removed each week, from the measure written in Collect. The worked example spent about $1.30 to save about 10 hours a week.</p></div>
+    </div>
+
+    <p class="label">Every figure says where it came from</p>
+    <div class="grid g3">
+      <div class="box"><h3>Reported</h3><p class="txt">The runtime returned the cost. Claude Code does today.</p></div>
+      <div class="box"><h3>Estimated</h3><p class="txt">Token counts times the versioned price table. Ignores prompt-cache discounts, so it usually runs slightly high. Codex and Gemini runs are estimated once their prices are filled in.</p></div>
+      <div class="box"><h3>Unknown</h3><p class="txt">Neither. Counted on its own, never as zero, and it turns budget left into an upper bound.</p></div>
+    </div>
+
+    <p class="label">Rhythm and ownership</p>
+    <div class="grid g3">
+      <div class="box"><h3>Per outcome</h3><p class="txt">Spend by source, written back to the Linear issue when the outcome is Released.</p></div>
+      <div class="box"><h3>Weekly</h3><p class="txt">Burn by team, unknown-cost share, and seats whose cost per pass drifted. Forecast to month end is roadmap.</p></div>
+      <div class="box"><h3>Monthly</h3><p class="txt">The spend owner reviews cost against value with stakeholders, and proposes routing or budget changes.</p></div>
+    </div>
+    <p class="tiny" style="margin-top:10px">The spend owner is the platform owner by default, or a named FinOps lead. Built today: the outcome budget, cost estimates from tokens, reported, estimated and unknown kept apart, and infrastructure and gate events. Roadmap: team and company caps, per-run caps, a reserve-then-settle ledger so two lanes cannot spend the same budget, forecasts and alerts, a spend view in Command Center, and showback by team. Detail on models, caps, sandboxes and loop speed is under <a href="#models">Models and spend</a>.</p>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
   <section class="view" id="view-collect">
     <h2>1 · Collect</h2>
     <p class="flowtag">Cross-functional flow · outcome owners with stakeholders</p>
+    <p class="costline"><b>Cost</b>Record what the problem costs today in hours, queue length or errors. Everything spent later is compared with it.</p>
     <p class="lede">Collect is the one company-wide list of everything that needs to be done: big rocks, goals, operations bottlenecks, requests and lessons. The outcome owner works it first as a product manager, with stakeholders, breaking each item down until it is an outcome. Each outcome goes into Linear unassigned and enters the prioritization pipeline.</p>
     <div class="agent"><div class="agent-h"><span class="call">Collect agent</span><span class="txt">Keeps the company-wide list and helps break items into outcomes.</span></div><dl><div><dt>Reads</dt><dd>The year's big rocks, the goals, stakeholder input, and related outcomes and decisions from the Decision Graph.</dd></div><div><dt>Does</dt><dd>Drafts the breakdown with the outcome owner, asks the five questions of each piece, and marks every assumption.</dd></div><div><dt>Produces</dt><dd>Outcomes in Linear, each with a risk tier, unassigned.</dd></div><div><dt>May not</dt><dd>Rank the backlog, assign an outcome, or propose a design.</dd></div><div><dt>Hands to</dt><dd>The Prioritize agent, which adds each outcome to the prioritization pipeline.</dd></div><div><dt>Writes back</dt><dd>Each outcome, its parent goal and its assumptions.</dd></div></dl></div>
     <div class="principle"><b>First principle</b><p>A yearly goal is too large for an agent to act on and too vague for anyone to judge.</p><span>So: Outcome owners and stakeholders break each big rock down until every piece is an outcome someone can observe. Ranking happens next, in the pipeline.</span></div>
@@ -704,6 +770,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="view" id="view-prioritize">
     <h2>2 · Prioritize</h2>
     <p class="flowtag">Cross-functional flow · outcome owners with stakeholders</p>
+    <p class="costline"><b>Cost</b>Ranked on value against expected cost: the Spend agent's projection sits beside each outcome.</p>
     <p class="lede">Prioritization never stops. New outcomes enter the cross-functional pipeline as soon as they are broken down, and the stakeholders re-rank the pool whenever something changes.</p>
     <div class="agent"><div class="agent-h"><span class="call">Prioritize agent</span><span class="txt">Keeps the pipeline moving and the pool in order.</span></div><dl><div><dt>Reads</dt><dd>New outcomes from the Collect agent, doubts from the Pick agent, the Observe agent on queues and cost, and dates already committed.</dd></div><div><dt>Does</dt><dd>Frames each item with its options, what it blocks and who is stuck, collects each function's view, and keeps the pool in the order the stakeholders decided.</dd></div><div><dt>Produces</dt><dd>The ranked pool outcome owners pick from, and a decision record for every change in order.</dd></div><div><dt>May not</dt><dd>Decide the order, drop an item, or move one without a recorded decision.</dd></div><div><dt>Hands to</dt><dd>The stakeholders to decide; the ranked pool to outcome owners.</dd></div><div><dt>Writes back</dt><dd>Each decision, its reason and who made it.</dd></div></dl></div>
     <div class="principle"><b>First principle</b><p>Priorities change every week. A customer escalates, an operations queue backs up, a date moves.</p><span>So: The pipeline runs all the time and anything can enter it at any moment. Outcome owners always pick from the current order.</span></div>
@@ -734,6 +801,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="view" id="view-review">
     <h2>3 · Review</h2>
     <p class="flowtag">Cross-functional flow · outcome owners with stakeholders</p>
+    <p class="costline"><b>Cost</b>Each outcome's spend, model and infrastructure in dollars and people's time in hours, is reviewed against the value it delivered.</p>
     <p class="lede">On a regular rhythm, outcome owners and stakeholders look at what shipped against the goals. Whatever they decide goes back into Collect, which closes the cross-functional loop.</p>
     <div class="agent"><div class="agent-h"><span class="call">Review agent</span><span class="txt">Prepares the review and records what was decided.</span></div><dl><div><dt>Reads</dt><dd>Outcomes verified and missed from the Ship agent, the scoreboard from the Observe agent, lessons from the Learn agent, and how long each item has waited in the pipeline.</dd></div><div><dt>Does</dt><dd>Builds the review pack: for each goal, what shipped, what hit its target, what missed, and what is stuck.</dd></div><div><dt>Produces</dt><dd>The review pack before the meeting, and afterwards each decision as a new or changed item in Collect.</dd></div><div><dt>May not</dt><dd>Change a goal, re-rank the pool, or close an outcome.</dd></div><div><dt>Hands to</dt><dd>Stakeholders and outcome owners for the decisions; the Collect agent for the changes.</dd></div><div><dt>Writes back</dt><dd>Each decision, its reason and who made it.</dd></div></dl></div>
     <div class="principle"><b>First principle</b><p>A ranked list records what the company intended. Only results show whether the ranking was right.</p><span>So: stakeholders and outcome owners review results against goals on a fixed rhythm, and every decision re-enters Collect.</span></div>
@@ -764,6 +832,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="view" id="view-pick">
     <h2>4 · Pick</h2>
     <p class="flowtag mc">Mission Control flow · run by outcome owners</p>
+    <p class="costline"><b>Cost</b>Before committing, the outcome owner sees the projected cost and the budget it draws on.</p>
     <p class="lede">An outcome owner picks outcomes in Linear or in Mission Control. Picking assigns the outcome to that outcome owner in Linear, and anything unassigned is open to any outcome owner. Outcome owners pick from the top of the ranked pool.</p>
     <div class="agent"><div class="agent-h"><span class="call">Pick agent</span><span class="txt">Sweeps what the outcome owner picked.</span></div><dl><div><dt>Reads</dt><dd>The outcome owner's picked outcomes, who holds every other outcome, blockers, and the latest context.</dd></div><div><dt>Does</dt><dd>Checks each picked outcome: is it blocked, held by someone else, colliding with work in flight, or missing context?</dd></div><div><dt>Produces</dt><dd>A ready list, and a list of doubts for the prioritization pipeline.</dd></div><div><dt>May not</dt><dd>Reorder the backlog, take an outcome assigned to another outcome owner, or start work.</dd></div><div><dt>Hands to</dt><dd>The Spec agent and the Eval agent for the ready outcomes; Mission Control for the doubts, which it adds to the prioritization pipeline.</dd></div><div><dt>Writes back</dt><dd>What it checked and what it could not settle.</dd></div></dl></div>
     <div class="principle"><b>First principle</b><p>Two outcome owners on the same outcome waste both runs and collide at merge.</p><span>So: Assignment lives in one place, Linear, and Mission Control shows who has what before any agent starts.</span></div>
@@ -808,6 +877,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="view" id="view-spec">
     <h2>5 · Specify</h2>
     <p class="flowtag mc">Mission Control flow · run by outcome owners</p>
+    <p class="costline"><b>Cost</b>Eval depth follows the risk tier: held-out sets and extra judges only where the tier needs them.</p>
     <p class="lede">Specify produces three things: a spec, an architecture and the evals. The evals do the job a PRD used to do. The Spec agent writes the spec and the architecture, the Eval agent builds the evals, and the outcome owner edits all three.</p>
     <div class="agent"><div class="agent-h"><span class="call">Spec agent</span><span class="txt">Writes the spec and the architecture.</span></div><dl><div><dt>Reads</dt><dd>The outcome, the code map from Code Index, earlier specs, and past failures in this area.</dd></div><div><dt>Does</dt><dd>Writes the spec, the architecture, and the flow in pseudo-code.</dd></div><div><dt>Produces</dt><dd>The spec, the architecture note and the pseudo-code flow.</dd></div><div><dt>May not</dt><dd>Write production code, change the outcome, or write the evals.</dd></div><div><dt>Hands to</dt><dd>The Eval agent and the Plan agent.</dd></div><div><dt>Writes back</dt><dd>The spec and architecture versions, linked to the outcome.</dd></div></dl></div>
     <div class="agent"><div class="agent-h"><span class="call">Eval agent</span><span class="txt">Builds the evals, for the outcome and for each task.</span></div><dl><div><dt>Reads</dt><dd>The outcome, the spec and architecture, the tasks once the Plan agent has written them, and past failures from the Decision Graph.</dd></div><div><dt>Does</dt><dd>Drafts the golden dataset and a pass bar, then attaches to every task the cases that task must turn green.</dd></div><div><dt>Produces</dt><dd>The golden dataset, the runnable evals, a draft pass bar, and an eval set per task.</dd></div><div><dt>May not</dt><dd>Approve its own labels, take a label from the system under test, or lower a pass bar.</dd></div><div><dt>Hands to</dt><dd>The outcome owner, who edits and approves, then the Plan agent and the Build pod.</dd></div><div><dt>Writes back</dt><dd>The dataset version and who approved each change.</dd></div></dl></div>
@@ -855,6 +925,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="view" id="view-plan">
     <h2>6 · Plan</h2>
     <p class="flowtag mc">Mission Control flow · run by outcome owners</p>
+    <p class="costline"><b>Cost</b>Each lane's projected cost is checked against the outcome's budget left before Mission Control issues the packet.</p>
     <p class="lede">The Plan agent writes the tasks, decides which files each one will change, then stacks them into lanes so the system produces few pull requests, each one a complete result.</p>
     <div class="agent"><div class="agent-h"><span class="call">Plan agent</span><span class="txt">Writes the tasks and stacks them.</span></div><dl><div><dt>Reads</dt><dd>The spec, the architecture, the pseudo-code, and from Code Index the files, symbols and lanes already in flight.</dd></div><div><dt>Does</dt><dd>Writes the tasks, fills one probe row per task, groups colliding tasks into a lane, and orders the stack.</dd></div><div><dt>Produces</dt><dd>The tasks, the blast radius table, the lanes, and one packet per lane.</dd></div><div><dt>May not</dt><dd>Change scope, start a lane that collides with one in flight, or put two authorities in one lane.</dd></div><div><dt>Hands to</dt><dd>The Eval agent for the task evals, the outcome owner to approve the stack, then the Build pod.</dd></div><div><dt>Writes back</dt><dd>The tasks, the collision map and why tasks were grouped as they were.</dd></div></dl></div>
     <div class="principle"><b>First principle</b><p>Agents can write ten changes in an hour. A person can review only a few of them properly.</p><span>So: Review and merge happen once per outcome. Tasks that touch the same things go in one lane and are built in order.</span></div>
@@ -912,6 +983,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="view" id="view-build">
     <h2>7 · Build</h2>
     <p class="flowtag mc">Mission Control flow · run by outcome owners</p>
+    <p class="costline"><b>Cost</b>The cheapest model that clears the bar; retries stop at the first pass; a projected overrun pauses rather than downgrades.</p>
     <p class="lede">The Build pod is the build team: a group of agents that builds one lane. Three loops run inside the lane, and a fourth connects the pod to its judges.</p>
     <div class="agent"><div class="agent-h"><span class="call">Build pod</span><span class="txt">Builds one lane.</span></div><dl><div><dt>Reads</dt><dd>The packet, the spec, the eval, and the branch as the last task left it.</dd></div><div><dt>Does</dt><dd>Turns golden cases into failing tests, builds the tasks in stack order, and runs preflight.</dd></div><div><dt>Produces</dt><dd>One branch, one pull request, the evidence and a report.</dd></div><div><dt>May not</dt><dd>Edit files outside the packet, open a second pull request, merge, or approve its own work.</dd></div><div><dt>Hands to</dt><dd>The Verify panel.</dd></div><div><dt>Writes back</dt><dd>What changed, what passed, and what it could not verify.</dd></div></dl></div>
     <div class="principle"><b>First principle</b><p>A mistake caught by a test costs seconds. At a gate it costs a review round. In production it costs users.</p><span>So: The fastest checks sit closest to the work, and the Build pod runs three loops before anyone else looks.</span></div>
@@ -944,6 +1016,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="view" id="view-verify">
     <h2>8 · Verify</h2>
     <p class="flowtag mc">Mission Control flow · run by outcome owners</p>
+    <p class="costline"><b>Cost</b>Judges are the costliest seat. Cross-vendor judges and fresh sandboxes are spent where the risk tier calls for them.</p>
     <p class="lede">The Verify panel is a set of judge agents. They read the real diff and the evidence, and they build nothing. Checks are evidence, not the verdict.</p>
     <div class="agent"><div class="agent-h"><span class="call">Verify panel</span><span class="txt">Judges work it did not build.</span></div><dl><div><dt>Reads</dt><dd>The real diff, the evidence, and the spec ratified at Gate 1.</dd></div><div><dt>Does</dt><dd>Judges the lane against the outcome, measures the scope delta, and checks how the agents behaved.</dd></div><div><dt>Produces</dt><dd>A verdict and a decision card.</dd></div><div><dt>May not</dt><dd>Fix the code, pass a lane with evidence missing, or waive a hard gate.</dd></div><div><dt>Hands to</dt><dd>The Build pod to revise; the outcome owner and the named reviewer on a clear verdict; a named reviewer on NEEDS_HUMAN. The Ship agent starts only after the outcome owner merges.</dd></div><div><dt>Writes back</dt><dd>The verdict, the evidence that was missing, and its own misses.</dd></div></dl></div>
     <div class="principle"><b>First principle</b><p>An agent asked whether its own work is finished will usually say yes.</p><span>So: The agents that judge are different from the agents that build, and neither of them is Mission Control.</span></div>
@@ -1006,6 +1079,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="view" id="view-ship">
     <h2>9 · Ship</h2>
     <p class="flowtag mc">Mission Control flow · run by outcome owners</p>
+    <p class="costline"><b>Cost</b>Read-only smoke tests are cheap. The outcome's spend is written back when it is Released.</p>
     <p class="lede">The Ship agent takes a passed lane to production and proves it is running. A merge starts this step and does not finish it.</p>
     <div class="agent"><div class="agent-h"><span class="call">Ship agent</span><span class="txt">Proves the change is running.</span></div><dl><div><dt>Reads</dt><dd>The decision card and the deploy records.</dd></div><div><dt>Does</dt><dd>Confirms the preview proof, then after merge verifies the commit, the deployment and a read-only production smoke.</dd></div><div><dt>Produces</dt><dd>A release record tied to one commit, and a date for the outcome check.</dd></div><div><dt>May not</dt><dd>Merge, write to production, or arm anything live.</dd></div><div><dt>Hands to</dt><dd>The Observe agent.</dd></div><div><dt>Writes back</dt><dd>The commit, the deployment, the smoke result and the rollback path.</dd></div></dl></div>
     <div class="principle"><b>First principle</b><p>A merge can succeed while the deployment fails, and an agent can report a success that did not happen.</p><span>So: a mission is Released when the Ship agent has seen the exact commit deployed, healthy and passing a production smoke. It closes later, when a named owner has measured the outcome.</span></div>
@@ -1034,6 +1108,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="view" id="view-observe">
     <h2>10 · Observe</h2>
     <p class="flowtag mc">Mission Control flow · run by outcome owners</p>
+    <p class="costline"><b>Cost</b>Every run records its cost as reported, estimated or unknown. Command Center shows spend against budget and value.</p>
     <p class="lede">The Observe agent records what every agent did and what the product did, and keeps the scoreboard.</p>
     <div class="agent"><div class="agent-h"><span class="call">Observe agent</span><span class="txt">Records every run and keeps the scoreboard.</span></div><dl><div><dt>Reads</dt><dd>Traces from every agent run, deploy and health records, and product events.</dd></div><div><dt>Does</dt><dd>Aggregates the five levels, watches for stalled lanes, and writes the scoreboard row.</dd></div><div><dt>Produces</dt><dd>The scoreboard and alerts.</dd></div><div><dt>May not</dt><dd>Change anything, call a lane dead without polling it, or show an unknown as a pass.</dd></div><div><dt>Hands to</dt><dd>The Learn agent and the Collect agent.</dd></div><div><dt>Writes back</dt><dd>The metrics for each wave.</dd></div></dl></div>
     <div class="principle"><b>First principle</b><p>An agent that is reading produces nothing visible, so a working pod and a dead pod look the same from outside.</p><span>So: Every run records what it did, and the Observe agent polls a quiet lane before calling it stalled.</span></div>
@@ -1082,6 +1157,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   <section class="view" id="view-learn">
     <h2>11 · Learn</h2>
     <p class="flowtag mc">Mission Control flow · run by outcome owners</p>
+    <p class="costline"><b>Cost</b>A failure that cost money becomes a check against the next one; routing changes that lower cost per pass are proposed here.</p>
     <p class="lede">The Learn agent changes the system after each failure. The model weights stay the same; the specs, cases, rules, prompts and routing change.</p>
     <div class="agent"><div class="agent-h"><span class="call">Learn agent</span><span class="txt">Turns failures into checks.</span></div><dl><div><dt>Reads</dt><dd>Failures from the Observe agent, verdicts from the Verify panel, and human overrides.</dd></div><div><dt>Does</dt><dd>Classifies each failure by cause, drafts the new case or check, and proposes the fix at the layer that failed.</dd></div><div><dt>Produces</dt><dd>New golden cases, new behavioural checks, proposed rule changes, and the retro.</dd></div><div><dt>May not</dt><dd>Ratify a rule, change an existing golden case, or retrain a model.</dd></div><div><dt>Hands to</dt><dd>The Eval agent for new cases, the outcome owner for rules, the Collect agent for new outcomes.</dd></div><div><dt>Writes back</dt><dd>One lesson record per failure, linked to the mission.</dd></div></dl></div>
     <div class="principle"><b>First principle</b><p>A failure fixed only where it appeared comes back somewhere else.</p><span>So: Each failure becomes a golden case or a behavioural check that runs on every later mission.</span></div>
@@ -1284,7 +1360,7 @@ node tools/spend.mjs record '{"outcome":"JAY-41",
       <div class="box"><h3>$5 of model spend per outcome</h3><p class="txt">Model tokens for every seat and every retry. Sandbox compute, CI minutes and people's waiting time are recorded and shown beside it, not hidden inside it. People set it; agents never raise it.</p></div>
       <div class="box"><h3>Projected before launch</h3><p class="txt">The Spend agent projects the outcome's cost per seat, with expected review rounds for the seats that are re-run on FAIL. Budget left comes from the event log, never from an agent's estimate. Unknown cost means the outcome owner confirms.</p></div>
       <div class="box"><h3>Pause, never downgrade</h3><p class="txt">A projected overrun stops the run and goes to the outcome owner. Quality below the risk floor is not on the menu.</p></div>
-      <div class="box"><h3>Unknown is unknown</h3><p class="txt">A runtime that reports no cost is recorded as unknown, never as zero, and Command Center counts those runs on their own.</p></div>
+      <div class="box"><h3>Reported, estimated, unknown</h3><p class="txt">A runtime's reported cost is used first; otherwise tokens times the price table, marked estimated. With neither, the run is unknown, never zero, and counted on its own.</p></div>
     </div>
     <p class="label">Three kinds of cost, kept apart</p>
     <div class="scroll"><table>
@@ -1477,7 +1553,7 @@ Learned: an empty text field must count as missing</pre>
         <tr><td>4 · Lock the remote</td><td>Service owner</td><td>Branch protection on main, with the service owner as code owner. No production credentials in any Paradev workspace.</td></tr>
         <tr><td>5 · Sandboxes</td><td>Service owner</td><td>Pull request environments with their own database and graph, seeded from the golden dataset.</td></tr>
         <tr><td>6 · Connect Linear</td><td>Outcome owner</td><td>Outcomes come from Linear, and every agent writes back to its issue.</td></tr>
-        <tr><td>7 · Set budgets</td><td>Outcome owner with stakeholders</td><td>$5 of model spend per outcome to start, and a 90% pass bar on the 95% lower bound. Agents never raise either.</td></tr>
+        <tr><td>7 · Set budgets</td><td>Outcome owner with stakeholders</td><td>$5 of model spend per outcome to start, and a 90% pass bar on the 95% lower bound. Agents never raise either. Fill in the price table for every vendor you route to, so their runs can be estimated.</td></tr>
         <tr><td>8 · Run the bake-off</td><td>Outcome owner</td><td>Once per seat, starting with the implementer. It spends real money, so it needs an explicit go.</td></tr>
         <tr><td>9 · Start</td><td>Outcome owner</td><td>Start Mission Control on one low-risk outcome, and watch Command Center.</td></tr>
       </tbody>
@@ -1539,7 +1615,7 @@ npm run command-center         # data for Command Center</pre></div>
       <li>Pinning each lane to the playbook version it started under. Events already record the version.</li>
       <li>The Collect, Prioritize, Review, Pick, Observe, Learn and Context agents, the context graph, and cost estimates for runtimes that do not report cost.</li>
     </ul></div>
-    <div class="warn" style="margin-top:12px"><h3>Not run yet</h3><p class="txt">Eleven agents, the allocator, the guard and scope check, the collision check, the judge script, the bake-off and the Command Center export are built and pass 49 static checks. No agent has been dispatched through Paradev yet, no live bake-off has run, and whether Paradev reports cost per run is unchecked. The first pilot outcome settles all three.</p></div>
+    <div class="warn" style="margin-top:12px"><h3>Not run yet</h3><p class="txt">Eleven agents, the allocator, the guard and scope check, the collision check, the judge script, the bake-off and the Command Center export are built and pass 53 static checks. No agent has been dispatched through Paradev yet, no live bake-off has run, and whether Paradev reports cost per run is unchecked. The first pilot outcome settles all three.</p></div>
     <p class="totop"><a href="#overview">↑ Back to top</a></p>
   </section>
 
@@ -1557,8 +1633,8 @@ npm run command-center         # data for Command Center</pre></div>
     <div class="scroll"><table>
       <thead><tr><th>Leaving</th><th>All of these must be true</th></tr></thead>
       <tbody>
-        <tr><td>0 · Dogfood</td><td>Three outcomes Released. Every guard and scope check fired at least once in a test and held. Cost was recorded for every run, or its absence is explained. A live bake-off on at least 10 private tasks is conclusive for the implementer seat.</td></tr>
-        <tr><td>1 · Pilot</td><td>At least 8 outcomes Released, at least 3 by people outside engineering. No escaped defect at medium tier or above. Service-owner review time at most 4 hours a week. Median time from pick to first Released under 10 working days. The Verify panel agrees with the human reviewer on at least 90% of lanes, with no false pass.</td></tr>
+        <tr><td>0 · Dogfood</td><td>Three outcomes Released. Every guard and scope check fired at least once in a test and held. Every run has a reported or estimated cost: no unknown cost remains. A live bake-off on at least 10 private tasks is conclusive for the implementer seat.</td></tr>
+        <tr><td>1 · Pilot</td><td>At least 8 outcomes Released, at least 3 by people outside engineering. No escaped defect at medium tier or above. Service-owner review time at most 4 hours a week. Median time from pick to first Released under 10 working days. The Verify panel agrees with the human reviewer on at least 90% of lanes, with no false pass. Median cost per outcome and cost against value are published, unknown cost is under 10% of runs, and no outcome went over budget without an approved raise.</td></tr>
         <tr><td>2 · Expand</td><td>The same numbers held on three services for a quarter, and the shared lane store is running.</td></tr>
       </tbody>
     </table></div>
@@ -1577,27 +1653,30 @@ npm run command-center         # data for Command Center</pre></div>
     <p class="lede">Who does what, in one table. R does the work, A is accountable and decides, C is consulted, I is informed. Every A is a named person, with a named backup.</p>
     <div class="principle"><b>First principle</b><p>A decision two people each think the other owns is a decision nobody makes.</p><span>So: every decision has exactly one accountable person, written down before the work starts.</span></div>
     <div class="scroll"><table class="raci">
-      <thead><tr><th>Decision or task</th><th>Outcome owner</th><th>Service owner</th><th>Technical reviewer</th><th>Hard-gate owner</th><th>Platform owner</th><th>Stakeholders</th><th>Incident lead</th></tr></thead>
+      <thead><tr><th>Decision or task</th><th>Outcome owner</th><th>Service owner</th><th>Technical reviewer</th><th>Hard-gate owner</th><th>Platform owner</th><th>Spend owner</th><th>Stakeholders</th><th>Incident lead</th></tr></thead>
       <tbody>
-        <tr><td>What is worth doing, and in what order</td><td>C</td><td>C</td><td></td><td></td><td></td><td>A, R</td><td></td></tr>
-        <tr><td>Pick an outcome and run it</td><td>A, R</td><td>I</td><td></td><td></td><td></td><td>I</td><td></td></tr>
-        <tr><td>Risk tier</td><td>R, proposes</td><td>A</td><td>C</td><td>C</td><td></td><td></td><td></td></tr>
-        <tr><td>Scope, golden cases, measure, rollback (Gate 1)</td><td>A, R</td><td>C</td><td>C</td><td></td><td></td><td>C</td><td></td></tr>
-        <tr><td>Architecture note and plan (Gate 1)</td><td>I</td><td>A</td><td>R</td><td></td><td></td><td></td><td></td></tr>
-        <tr><td>Access to a service or data</td><td>I</td><td>A, R</td><td></td><td></td><td>C</td><td></td><td></td></tr>
-        <tr><td>Merge a low-risk change</td><td>A, R</td><td>I</td><td>C, pilot sign-off</td><td></td><td></td><td></td><td></td></tr>
-        <tr><td>Merge a medium or high-risk change</td><td>C</td><td>A, R</td><td>C</td><td>A for high</td><td></td><td></td><td></td></tr>
-        <tr><td>Hard-gate topic</td><td>R, raises it</td><td>C</td><td></td><td>A</td><td></td><td>C</td><td></td></tr>
-        <tr><td>Rollback</td><td>R</td><td>A</td><td>C</td><td></td><td></td><td>I</td><td>A in an incident</td></tr>
-        <tr><td>Budgets and the pass bar</td><td>R, proposes</td><td>C</td><td></td><td></td><td>C</td><td>A</td><td></td></tr>
-        <tr><td>Playbook rules, agents and routing</td><td>C</td><td>C</td><td></td><td>C</td><td>A, R</td><td>I</td><td></td></tr>
-        <tr><td>Bake-off and model picks</td><td></td><td>C</td><td></td><td></td><td>A, R</td><td>I</td><td></td></tr>
-        <tr><td>Pause every lane</td><td>I</td><td>I</td><td></td><td></td><td>R</td><td>I</td><td>A</td></tr>
-        <tr><td>Train outcome owners, run office hours</td><td>I</td><td>C</td><td>R</td><td></td><td>A, R</td><td></td><td></td></tr>
+        <tr><td>What is worth doing, and in what order</td><td>C</td><td>C</td><td></td><td></td><td></td><td>C</td><td>A, R</td><td></td></tr>
+        <tr><td>Pick an outcome and run it</td><td>A, R</td><td>I</td><td></td><td></td><td></td><td>I</td><td>I</td><td></td></tr>
+        <tr><td>Risk tier</td><td>R, proposes</td><td>A</td><td>C</td><td>C</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>Scope, golden cases, measure, rollback (Gate 1)</td><td>A, R</td><td>C</td><td>C</td><td></td><td></td><td></td><td>C</td><td></td></tr>
+        <tr><td>Architecture note and plan (Gate 1)</td><td>I</td><td>A</td><td>R</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>Access to a service or data</td><td>I</td><td>A, R</td><td></td><td></td><td>C</td><td></td><td></td><td></td></tr>
+        <tr><td>Merge a low-risk change</td><td>A, R</td><td>I</td><td>C, pilot sign-off</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>Merge a medium or high-risk change</td><td>C</td><td>A, R</td><td>C</td><td>A for high</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>Hard-gate topic</td><td>R, raises it</td><td>C</td><td></td><td>A</td><td></td><td></td><td>C</td><td></td></tr>
+        <tr><td>Rollback</td><td>R</td><td>A</td><td>C</td><td></td><td></td><td></td><td>I</td><td>A in an incident</td></tr>
+        <tr><td>Budgets and the pass bar</td><td>R, proposes</td><td>C</td><td></td><td></td><td>C</td><td>R</td><td>A</td><td></td></tr>
+        <tr><td>Raise an outcome's budget</td><td>R, asks</td><td>A up to $25</td><td></td><td></td><td></td><td>C</td><td>A above $25</td><td></td></tr>
+        <tr><td>Price table and cost estimates</td><td></td><td></td><td></td><td></td><td>C</td><td>A, R</td><td></td><td></td></tr>
+        <tr><td>Monthly spend review</td><td>I</td><td>I</td><td></td><td></td><td>C</td><td>A, R</td><td>C</td><td></td></tr>
+        <tr><td>Playbook rules, agents and routing</td><td>C</td><td>C</td><td></td><td>C</td><td>A, R</td><td>C</td><td>I</td><td></td></tr>
+        <tr><td>Bake-off and model picks</td><td></td><td>C</td><td></td><td></td><td>A, R</td><td>C</td><td>I</td><td></td></tr>
+        <tr><td>Pause every lane</td><td>I</td><td>I</td><td></td><td></td><td>R</td><td>I</td><td>I</td><td>A</td></tr>
+        <tr><td>Train outcome owners, run office hours</td><td>I</td><td>C</td><td>R</td><td></td><td>A, R</td><td></td><td></td><td></td></tr>
       </tbody>
     </table></div>
     <div class="grid g3" style="margin-top:12px">
-      <div class="box"><h3>Capacity limits</h3><ul class="list"><li>A service owner supports at most four active outcome owners during the pilot.</li><li>Every approver has a backup. A gate that waits a working day goes to the backup.</li></ul></div>
+      <div class="box"><h3>Capacity limits</h3><ul class="list"><li>A service owner supports at most four active outcome owners during the pilot.</li><li>Every approver has a backup. A gate that waits a working day goes to the backup.</li><li>The spend owner is the platform owner unless a FinOps lead is named.</li></ul></div>
       <div class="box"><h3>Tie-breaks</h3><ul class="list"><li>Priority disputes go to the stakeholder council, which has a named chair.</li><li>Risk-tier disputes are the service owner's call; only a hard-gate owner can raise the tier above it.</li></ul></div>
       <div class="box"><h3>What no agent holds</h3><p class="txt">Any A in this table. Agents draft, check and report; people decide, merge and pause.</p></div>
     </div>
@@ -1767,6 +1846,8 @@ npm run command-center         # data for Command Center</pre></div>
       <div><dt>Bake-off</dt><dd>A contest that ranks models for a seat on real tasks, with hidden tests.</dd></div>
       <div><dt>Lower bound, inconclusive</dt><dd>The pass rate the data supports with 95% confidence; a bake-off with too little data to pick a model.</dd></div>
       <div><dt>pass@3</dt><dd>The share of tasks a model solves in at least one of three tries, measured task by task.</dd></div>
+      <div><dt>Spend owner</dt><dd>The person who keeps the price table, runs the monthly spend review and proposes budget and routing changes: the platform owner unless a FinOps lead is named.</dd></div>
+      <div><dt>Reported, estimated, unknown cost</dt><dd>Cost the runtime returned; cost worked out from tokens and the price table; neither.</dd></div>
       <div><dt>Allocator</dt><dd>The rule that picks a model for each run and returns allocate, confirm or pause.</dd></div>
       <div><dt>Guard, scope check, stop switch</dt><dd>The checks that block merges and writes outside the packet, catch shell writes afterwards, and pause every lane.</dd></div>
       <div><dt>Decision Graph</dt><dd>The store of what the company knows and has decided: outcomes, specs, cases, verdicts, lessons.</dd></div>

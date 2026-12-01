@@ -12,8 +12,11 @@ Which team, and what they wait on.
 ## The workaround running today
 The manual step, the spreadsheet, the copy and paste.
 
-## What it costs
-Hours per week, queue length, or errors per week. Give a number and say where it came from.
+## What it costs today
+Hours per week, queue length, or errors per week. Give a number and say where it came from. This is the value side: what the outcome spends is compared with it at Review.
+
+## Budget
+Model spend for this outcome: $5 unless the service owner (up to $25) or stakeholders (above $25) approve more.
 
 ## What must be true when this is done
 One sentence someone could check by looking.
