@@ -491,7 +491,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
       <a class="box s-mission" href="#spec"><span class="n">5 · SPECIFY</span><h3>Writes the spec, the architecture and the evals</h3><p class="txt">Evals do the job of a PRD, for the outcome and for each task. The builder edits and approves.</p></a>
       <a class="box s-gate" href="#plan"><span class="n">6 · PLAN</span><h3>Writes the tasks and stacks them</h3><p class="txt">Stacked tasks in one lane ship as one pull request, sized so it can be reviewed and rolled back.</p></a>
       <a class="box s-build" href="#build"><span class="n">7 · BUILD</span><h3>Builds one lane in three loops</h3><p class="txt">Test and fix, task on task, then a preflight of the whole lane.</p></a>
-      <a class="box s-risk" href="#verify"><span class="n">8 · VERIFY</span><h3>Judges work it did not build</h3><p class="txt">A panel of judge agents, a decision card, and hard gates the builder holds.</p></a>
+      <a class="box s-risk" href="#verify"><span class="n">8 · VERIFY</span><h3>Judges work it did not build</h3><p class="txt">A panel of judge agents, a decision card, and hard gates held by named owners.</p></a>
       <a class="box s-proof" href="#ship"><span class="n">9 · SHIP</span><h3>Proves the change is running</h3><p class="txt">Released when the exact commit is healthy and smoke-tested. Closed when the outcome has been measured.</p></a>
       <a class="box s-data" href="#observe"><span class="n">10 · OBSERVE</span><h3>Records every run</h3><p class="txt">Five levels of record and a scoreboard on the whole system.</p></a>
       <a class="box s-proof" href="#learn"><span class="n">11 · LEARN</span><h3>Turns failures into checks</h3><p class="txt">Classify the cause, add the case, fix the layer that failed, rerun everything.</p></a>
@@ -509,7 +509,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 
     <p class="label">What holds it together</p>
     <div class="grid g4 cards">
-      <a class="box" href="#agents"><h3>The agents</h3><p class="txt">Mission Control and fifteen agents, all with one structure, none tied to a model.</p></a>
+      <a class="box" href="#agents"><h3>The agents</h3><p class="txt">Mission Control and fifteen agents in the playbook, all with one structure, none tied to a model. Eleven are built.</p></a>
       <a class="box" href="#context"><h3>Context</h3><p class="txt">Company Graph RAG and Git RAG. Read the latest, write back every time.</p></a>
       <a class="box" href="#systems"><h3>System of systems</h3><p class="txt">Six systems, each owning one kind of truth, joined by written contracts.</p></a>
       <a class="box" href="#principles"><h3>First principles</h3><p class="txt">The facts about agents and software that each rule is derived from.</p></a>
@@ -579,7 +579,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
       <thead><tr><th>Loop</th><th>Run by</th><th>Cycle</th><th>Exits when</th><th>Cap</th><th>When the cap is hit</th></tr></thead>
       <tbody>
         <tr><td>Company</td><td>Builders and stakeholders</td><td>Weekly</td><td>The review has re-ranked the pool and recorded its decisions</td><td>One review per week</td><td>Undecided items carry to the next review, with a named owner</td></tr>
-        <tr><td>Outcome</td><td>The builder, through Mission Control</td><td>Days</td><td>Released, then the outcome is measured against its target</td><td>$5 per outcome, all seats and retries</td><td>The allocator pauses and the builder decides</td></tr>
+        <tr><td>Outcome</td><td>The builder, through Mission Control</td><td>Days</td><td>Released, then the outcome is measured against its target</td><td>$5 of model spend per outcome, all seats and retries</td><td>The allocator pauses and the builder decides</td></tr>
         <tr><td>Lane</td><td>Build pod and Verify panel</td><td>Hours</td><td>A clear verdict on the reviewed commit</td><td>Three review rounds</td><td>The Plan agent regroups the lane</td></tr>
         <tr><td>Task</td><td>Build pod</td><td>Per task</td><td>The new case passes and every earlier one still does</td><td>One regression fix before the next task</td><td>The pod stops and reports</td></tr>
         <tr><td>Test and fix</td><td>One implementer</td><td>Seconds to minutes</td><td>This task's golden case passes</td><td>Three attempts</td><td>Stop and ask: the spec may be wrong</td></tr>
@@ -666,7 +666,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
       <div class="step"><i>6</i><b>Re-ranked</b><span>The pool updates at once. The next pick uses the new order.</span></div>
     </div>
     <div class="grid g3" style="margin-top:12px">
-      <div class="box s-data"><h3>What stays out</h3><ul class="list"><li>Anything a golden case or the spec already answers.</li><li>Hard gates, which the builder holds.</li><li>How to build something. That is Specify.</li></ul></div>
+      <div class="box s-data"><h3>What stays out</h3><ul class="list"><li>Anything a golden case or the spec already answers.</li><li>Hard gates, which named hard-gate owners hold.</li><li>How to build something. That is Specify.</li></ul></div>
       <div class="box s-mission"><h3>What builders see</h3><p class="txt">The ranked pool and every item in the pipeline show on the Mission Control board, so a builder knows what to pick next and why an outcome is waiting.</p></div>
       <div class="box s-build"><h3>Work in flight is not reshuffled</h3><p class="txt">A re-rank changes what is picked next. An outcome a builder has already started keeps going unless the stakeholders stop it by name.</p></div>
     </div>
@@ -887,7 +887,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     <h2>8 · Verify</h2>
     <p class="flowtag mc">Mission Control flow · run by builders</p>
     <p class="lede">The Verify panel is a set of judge agents. They read the real diff and the evidence, and they build nothing. Checks are evidence, not the verdict.</p>
-    <div class="agent"><div class="agent-h"><span class="call">Verify panel</span><span class="txt">Judges work it did not build.</span></div><dl><div><dt>Reads</dt><dd>The real diff, the evidence, and the spec ratified at Gate 1.</dd></div><div><dt>Does</dt><dd>Judges the lane against the outcome, measures the scope delta, and checks how the agents behaved.</dd></div><div><dt>Produces</dt><dd>A verdict and a decision card.</dd></div><div><dt>May not</dt><dd>Fix the code, pass a lane with evidence missing, or waive a hard gate.</dd></div><div><dt>Hands to</dt><dd>The Build pod to revise, the Ship agent on a pass, the builder on NEEDS_HUMAN.</dd></div><div><dt>Writes back</dt><dd>The verdict, the evidence that was missing, and its own misses.</dd></div></dl></div>
+    <div class="agent"><div class="agent-h"><span class="call">Verify panel</span><span class="txt">Judges work it did not build.</span></div><dl><div><dt>Reads</dt><dd>The real diff, the evidence, and the spec ratified at Gate 1.</dd></div><div><dt>Does</dt><dd>Judges the lane against the outcome, measures the scope delta, and checks how the agents behaved.</dd></div><div><dt>Produces</dt><dd>A verdict and a decision card.</dd></div><div><dt>May not</dt><dd>Fix the code, pass a lane with evidence missing, or waive a hard gate.</dd></div><div><dt>Hands to</dt><dd>The Build pod to revise; the builder and the named reviewer on a clear verdict; a named reviewer on NEEDS_HUMAN. The Ship agent starts only after the builder merges.</dd></div><div><dt>Writes back</dt><dd>The verdict, the evidence that was missing, and its own misses.</dd></div></dl></div>
     <div class="principle"><b>First principle</b><p>An agent asked whether its own work is finished will usually say yes.</p><span>So: The agents that judge are different from the agents that build, and neither of them is Mission Control.</span></div>
     <div class="grid g3">
       <div class="box s-mission"><h3>Gate 1 · before build</h3><p class="txt">Spec, eval and plan are ratified. The build is measured against a target it did not choose.</p></div>
@@ -1073,7 +1073,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 
     <figure>
       <div class="loop scroll">
-        <svg class="orch" viewBox="0 0 1040 500" role="img" aria-label="Orchestration tree. The builder starts Mission Control, which asks the allocator for a model and sends run events to Command Center. Mission Control dispatches four parent agents through Paradev: the Spend agent, an Outcome lead for each outcome, the Verify panel and the Ship agent. The Outcome lead starts the Spec agent, the Eval agent and the Build pod. The Build pod starts one implementer per task. The Verify panel starts judges, one of which runs on another vendor's model.">
+        <svg class="orch" viewBox="0 0 1040 500" role="img" aria-label="Orchestration tree. The builder starts Mission Control, which asks the allocator for a model and sends run events to Command Center. Mission Control dispatches four parent agents through Paradev: the Spend agent, an Outcome lead for each outcome, the Verify panel and the Ship agent. The Outcome lead starts the Spec agent, the Eval agent, the Plan agent and the Build pod. The Build pod starts one implementer per task. The Verify panel starts judges, one of which runs on another vendor's model.">
           <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
           <text class="cs" x="20" y="14">LEVEL 0 · YOUR SESSION</text>
           <g class="node"><rect class="b" rx="12" x="20" y="24" width="170" height="58"/><text class="nt" x="36" y="50">Builder</text><text class="ns" x="36" y="70">approves, merges</text></g>
@@ -1089,13 +1089,14 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
           <g class="node"><rect class="b" rx="12" x="820" y="152" width="190" height="66"/><text class="nt" x="836" y="179">Ship agent</text><text class="ns" x="836" y="200">proves the commit runs</text></g>
 
           <text class="cs" x="20" y="272">LEVEL 2 · SUB-AGENTS</text>
-          <g class="node"><rect class="b" rx="12" x="200" y="282" width="110" height="56"/><text class="nt" x="216" y="308">Spec</text><text class="ns" x="216" y="326">spec, arch</text></g>
-          <g class="node"><rect class="b" rx="12" x="322" y="282" width="110" height="56"/><text class="nt" x="338" y="308">Eval</text><text class="ns" x="338" y="326">golden cases</text></g>
-          <g class="node"><rect class="b" rx="12" x="444" y="282" width="120" height="56"/><text class="nt" x="460" y="308">Build pod</text><text class="ns" x="460" y="326">one lane</text></g>
+          <g class="node"><rect class="b" rx="12" x="150" y="282" width="100" height="56"/><text class="nt" x="164" y="308">Spec</text><text class="ns" x="164" y="326">spec, arch</text></g>
+          <g class="node"><rect class="b" rx="12" x="260" y="282" width="100" height="56"/><text class="nt" x="274" y="308">Eval</text><text class="ns" x="274" y="326">golden cases</text></g>
+          <g class="node"><rect class="b" rx="12" x="370" y="282" width="100" height="56"/><text class="nt" x="384" y="308">Plan</text><text class="ns" x="384" y="326">tasks, lanes</text></g>
+          <g class="node"><rect class="b" rx="12" x="480" y="282" width="105" height="56"/><text class="nt" x="494" y="308">Build pod</text><text class="ns" x="494" y="326">one lane</text></g>
           <g class="node"><rect class="b" rx="12" x="600" y="282" width="150" height="56"/><text class="nt" x="616" y="308">Judges</text><text class="ns" x="616" y="326">two or more</text></g>
 
           <text class="cs" x="20" y="384">LEVEL 3 · LEAF AGENTS</text>
-          <g class="node"><rect class="b" rx="12" x="404" y="398" width="200" height="56"/><text class="nt" x="420" y="424">Implementers</text><text class="ns" x="420" y="442">one per task, one commit</text></g>
+          <g class="node"><rect class="b" rx="12" x="432" y="398" width="200" height="56"/><text class="nt" x="448" y="424">Implementers</text><text class="ns" x="448" y="442">one per task, one commit</text></g>
           <g class="node"><rect class="b" rx="12" x="636" y="398" width="210" height="56"/><text class="nt" x="652" y="424">Cross-vendor judge</text><text class="ns" x="652" y="442">another model family</text></g>
 
           <g fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#ah3)">
@@ -1105,11 +1106,12 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
             <line x1="375" y1="82" x2="375" y2="150"/>
             <path d="M375,82 C375,118 665,118 665,150"/>
             <path d="M375,82 C375,118 915,118 915,150"/>
-            <path d="M375,218 C375,250 255,250 255,280"/>
-            <line x1="377" y1="218" x2="377" y2="280"/>
-            <path d="M375,218 C375,250 504,250 504,280"/>
+            <path d="M375,218 C375,250 200,250 200,280"/>
+            <path d="M375,218 C375,250 310,250 310,280"/>
+            <path d="M375,218 C375,250 420,250 420,280"/>
+            <path d="M375,218 C375,250 532,250 532,280"/>
             <line x1="675" y1="218" x2="675" y2="280"/>
-            <line x1="504" y1="338" x2="504" y2="396"/>
+            <line x1="532" y1="338" x2="532" y2="396"/>
             <path d="M675,338 C675,368 741,368 741,396"/>
           </g>
           <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#ah3)">
@@ -1166,11 +1168,11 @@ node tools/spend.mjs record '{"outcome":"JAY-41",
     <div class="scroll"><table>
       <thead><tr><th>Agent</th><th>Started by</th><th>May start</th><th>Enforced by</th></tr></thead>
       <tbody>
-        <tr><td>Mission Control</td><td>The builder</td><td>Spend agent, Outcome lead, Verify panel, Ship agent, all through Paradev</td><td>It has no Agent tool, so Paradev is its only way to start anything</td></tr>
-        <tr><td>Outcome lead</td><td>Mission Control</td><td>Spec, Eval, Build pod</td><td>Its tool list names exactly those three</td></tr>
-        <tr><td>Build pod</td><td>Outcome lead</td><td>Implementers, Eval</td><td>Instructions, plus a guard hook that blocks edits outside the packet</td></tr>
+        <tr><td>Mission Control</td><td>The builder</td><td>Spend agent, Outcome lead, Verify panel, Ship agent, all through Paradev</td><td>It has no Agent tool, so Paradev is its only way to start anything. It alone writes each lane's packet</td></tr>
+        <tr><td>Outcome lead</td><td>Mission Control</td><td>Spec, Eval, Plan, Build pod</td><td>Its tool list names exactly those four</td></tr>
+        <tr><td>Build pod</td><td>Outcome lead</td><td>Implementers, Eval</td><td>Instructions, plus the guard and the scope check that keep writes inside the packet</td></tr>
         <tr><td>Verify panel</td><td>Mission Control</td><td>Judges</td><td>It has no file-writing tools</td></tr>
-        <tr><td>Implementer, Judge</td><td>Build pod, Verify panel</td><td>Nothing</td><td>No Agent tool. The cross-vendor judge refuses to run on the builder's own vendor</td></tr>
+        <tr><td>Plan, Implementer, Judge</td><td>Outcome lead, Build pod, Verify panel</td><td>Nothing</td><td>No Agent tool. The cross-vendor judge refuses every vendor that built part of the lane</td></tr>
         <tr><td>Every agent</td><td>—</td><td>Never merges or pushes to main</td><td>Branch protection on the remote, and the guard hook for Claude Code agents</td></tr>
       </tbody>
     </table></div>
@@ -1201,28 +1203,28 @@ node tools/spend.mjs record '{"outcome":"JAY-41",
       <div class="step"><i>1</i><b>Real tasks</b><span>Tasks from the pilot repository, each with hidden tests the model never sees.</span></div>
       <div class="step"><i>2</i><b>Fresh copy</b><span>Each run starts from a clean copy of the repository.</span></div>
       <div class="step"><i>3</i><b>Run each model</b><span>Several times per task, because models vary run to run.</span></div>
-      <div class="step"><i>4</i><b>Hidden tests</b><span>Added only after the model finishes, with the full regression suite.</span></div>
-      <div class="step"><i>5</i><b>Score</b><span>Pass rate, cost per passed task, time and consistency.</span></div>
-      <div class="step"><i>6</i><b>Pick</b><span>The cheapest that clears the 90% bar. The held-out set is never used here.</span></div>
+      <div class="step"><i>4</i><b>Hidden tests</b><span>Added only after the model finishes. A run that changed any file it was not allowed to, tests included, fails.</span></div>
+      <div class="step"><i>5</i><b>Score</b><span>Pass rate with its 95% confidence interval, cost per passed task, and runs that failed for infrastructure reasons, kept apart.</span></div>
+      <div class="step"><i>6</i><b>Pick</b><span>The cheapest whose 95% lower bound clears 90%, on at least 10 private tasks. Otherwise the result is inconclusive and nothing is picked.</span></div>
     </div>
     <div class="grid g2" style="margin-top:12px">
-      <div class="box"><h3>Why three cheap tries can win</h3><p class="txt">If a cheap model passes 60% of the time, three independent tries pass at least once 1 − 0.4³ = 93.6% of the time, which clears a 90% bar. At $0.04 a try, three tries cost $0.12, against $0.40 for one pass from a strong model. The allocator does this sum for every seat that has bake-off data.</p></div>
+      <div class="box"><h3>When retrying a cheap model wins</h3><p class="txt">Tries are not independent: a model that cannot do a task fails it every time. So the allocator measures pass@3 task by task from the bake-off runs, and averages it. A cheap model that solves 6 tasks in 10 every time scores 60%, not the 93.6% that independent tries would suggest. Retrying is offered only where the repository's own tests can tell which try passed, today the implementer, and it stops at the first pass, so it is priced by the expected number of tries.</p></div>
       <div class="box"><h3>What the allocator returns</h3>
 <pre class="cmd">{
   "decision": "allocate",
   "seat": "implementer", "tier": "low",
   "runtime": "claude", "model": "haiku",
-  "strategy": "best-of-3",
-  "projectedUsd": 0.75, "budgetLeftUsd": 3.73,
+  "strategy": "retry-3",
+  "projectedUsd": 0.09, "budgetLeftUsd": 3.73,
   "reason": "Cheapest approach that clears
              the 0.9 pass bar on this seat's bake-off."
-}</pre><p class="tiny" style="margin-top:8px">Illustrative: no bake-off has run yet, so today every seat gets its class default and its cost is flagged unknown.</p></div>
+}</pre><p class="tiny" style="margin-top:8px">Illustrative. No bake-off has run yet, so today every seat gets its class default, its cost is unknown, and the decision is confirm: the builder sees the unknown cost and says yes before launch.</p></div>
     </div>
 
     <p class="label">Spend</p>
     <div class="grid g4">
-      <div class="box"><h3>$5 per outcome</h3><p class="txt">The ceiling for one outcome: every seat, every retry. People set it; agents never raise it.</p></div>
-      <div class="box"><h3>Projected before launch</h3><p class="txt">The Spend agent projects the outcome's cost per seat, with 25% added for retries, and the builder sees it before anything starts.</p></div>
+      <div class="box"><h3>$5 of model spend per outcome</h3><p class="txt">Model tokens for every seat and every retry. Sandbox compute, CI minutes and people's waiting time are recorded and shown beside it, not hidden inside it. People set it; agents never raise it.</p></div>
+      <div class="box"><h3>Projected before launch</h3><p class="txt">The Spend agent projects the outcome's cost per seat, with expected review rounds for the seats that are re-run on FAIL. Budget left comes from the event log, never from an agent's estimate. Unknown cost means the builder confirms.</p></div>
       <div class="box"><h3>Pause, never downgrade</h3><p class="txt">A projected overrun stops the run and goes to the builder. Quality below the risk floor is not on the menu.</p></div>
       <div class="box"><h3>Unknown is unknown</h3><p class="txt">A runtime that reports no cost is recorded as unknown, never as zero, and Command Center counts those runs on their own.</p></div>
     </div>
@@ -1251,7 +1253,7 @@ node tools/spend.mjs record '{"outcome":"JAY-41",
           <div class="scroll"><table class="mini">
             <thead><tr><th>Outcome</th><th class="n">Runs</th><th class="n">Passed %</th><th class="n">Spend</th><th class="n">Budget left</th></tr></thead>
             <tbody>
-              <tr><td>SAMPLE-1</td><td class="n">9</td><td class="n">89</td><td class="n">1.27</td><td class="n">3.73</td></tr>
+              <tr><td>SAMPLE-1</td><td class="n">9</td><td class="n">89</td><td class="n">≥ 1.27</td><td class="n warn-t">≤ 3.73</td></tr>
               <tr><td>SAMPLE-2</td><td class="n">6</td><td class="n bad-t">50</td><td class="n">1.13</td><td class="n">3.87</td></tr>
             </tbody>
           </table></div>
@@ -1357,7 +1359,7 @@ Learned: the empty-string case was missing from the first draft of evals</pre>
         <tr><td>4 · Lock the remote</td><td>Service owner</td><td>Branch protection on main, with the service owner as code owner. No production credentials in any Paradev workspace.</td></tr>
         <tr><td>5 · Sandboxes</td><td>Service owner</td><td>Pull request environments with their own database and graph, seeded from the golden dataset.</td></tr>
         <tr><td>6 · Connect Linear</td><td>Builder</td><td>Outcomes come from Linear, and every agent writes back to its issue.</td></tr>
-        <tr><td>7 · Set budgets</td><td>Builder with stakeholders</td><td>$5 per outcome to start, and a 90% pass bar. Agents never raise either.</td></tr>
+        <tr><td>7 · Set budgets</td><td>Builder with stakeholders</td><td>$5 of model spend per outcome to start, and a 90% pass bar on the 95% lower bound. Agents never raise either.</td></tr>
         <tr><td>8 · Run the bake-off</td><td>Builder</td><td>Once per seat, starting with the implementer. It spends real money, so it needs an explicit go.</td></tr>
         <tr><td>9 · Start</td><td>Builder</td><td>Start Mission Control on one low-risk outcome, and watch Command Center.</td></tr>
       </tbody>
@@ -1397,23 +1399,35 @@ npm run command-center         # data for Command Center</pre></div>
       <thead><tr><th>Rule</th><th>Enforced by</th></tr></thead>
       <tbody>
         <tr><td>Mission Control starts agents only through Paradev</td><td>It has no Agent tool</td></tr>
-        <tr><td>The Outcome lead cannot start its own Verify panel</td><td>Its tool list names only Spec, Eval and the Build pod</td></tr>
+        <tr><td>The Outcome lead cannot start its own Verify panel</td><td>Its tool list names only Spec, Eval, Plan and the Build pod</td></tr>
         <tr><td>Leaf agents start nothing; judges write nothing</td><td>Tool lists, checked when the agents are generated</td></tr>
         <tr><td>No agent merges or pushes to main</td><td>Branch protection. A guard hook also blocks it, for Claude Code agents only</td></tr>
-        <tr><td>Build edits stay inside the packet</td><td>The guard hook, for Claude Code agents. Other runtimes are limited by their Paradev workspace</td></tr>
+        <tr><td>Build edits stay inside the packet</td><td>For Claude Code agents, the guard before each write and a scope check after every shell command. For every runtime, the Verify panel's diff check against the packet Mission Control issued</td></tr>
+        <tr><td>A lane cannot widen its own scope</td><td>Agents can never write the packet; its fingerprint is checked after every shell command and at Verify</td></tr>
+        <tr><td>Incident stop</td><td>A stop switch that blocks every tool but reading, in one lane or in all of them</td></tr>
+        <tr><td>Lanes do not collide</td><td>A collision check that reads the code's import graph, not a search index, run by the Plan agent and again by Mission Control</td></tr>
         <tr><td>No agent touches production</td><td>No production credentials in Paradev, kept true by the service owner</td></tr>
         <tr><td>Model choice respects risk, data and budget</td><td>The allocator, which is tested code</td></tr>
-        <tr><td>Judges come from another vendor</td><td>The judge script refuses otherwise</td></tr>
+        <tr><td>Judges come from another vendor, and cannot be steered by the diff</td><td>The judge script refuses any vendor that built part of the lane, runs with no tools and no credentials but its own key, and accepts only a verdict carrying that review's nonce</td></tr>
+        <tr><td>Untrusted text is data</td><td>A shared rule every agent receives. Instructions only, so the guard and the scope check back it up</td></tr>
         <tr><td>Everything else an agent may not do</td><td>Instructions, checked by behavioural evals in the bake-off</td></tr>
       </tbody>
     </table></div>
-    <div class="warn" style="margin-top:12px"><h3>Not run yet</h3><p class="txt">The agents, the allocator, the guard and Command Center are built and pass their static checks. No agent has been dispatched through Paradev yet, no live bake-off has run, and whether Paradev reports cost per run is unchecked. The first pilot outcome settles all three.</p></div>
+    <div class="box" style="margin-top:12px"><h3>Roadmap: not built yet</h3><ul class="list">
+      <li>A shared lane store holding lane state, file leases, the budget ledger and pause flags, so concurrent builders cannot claim the same files or spend the same budget twice. Today lane state lives in Linear and each Mission Control session.</li>
+      <li>A shared event store. Today the event log is a file; set PLAYBOOK_EVENTS to a shared path.</li>
+      <li>Recovery when Mission Control stops mid-dispatch: reconcile with Paradev and adopt or stop orphaned agents.</li>
+      <li>Signed packets kept outside the worktree, and packets that span several repositories.</li>
+      <li>Pinning each lane to the playbook version it started under. Events already record the version.</li>
+      <li>The Collect, Prioritize, Review, Pick, Observe, Learn and Context agents, the context graph, and cost estimates for runtimes that do not report cost.</li>
+    </ul></div>
+    <div class="warn" style="margin-top:12px"><h3>Not run yet</h3><p class="txt">Eleven agents, the allocator, the guard and scope check, the collision check, the judge script, the bake-off and the Command Center export are built and pass 49 static checks. No agent has been dispatched through Paradev yet, no live bake-off has run, and whether Paradev reports cost per run is unchecked. The first pilot outcome settles all three.</p></div>
     <p class="totop"><a href="#overview">↑ Back to top</a></p>
   </section>
 
   <section class="view" id="view-agents">
     <h2>The agents</h2>
-    <p class="lede">Mission Control is the orchestrator. Builders run it themselves, and every builder can see it. It tracks who has which outcome and runs fifteen agents, all with one structure. How they start each other is under <a href="#orchestration">Agents of agents</a>.</p>
+    <p class="lede">Mission Control is the orchestrator. Builders run it themselves, and every builder can see it. It tracks who has which outcome and runs fifteen agents, all with one structure. Eleven of them are built in the kit today. How they start each other is under <a href="#orchestration">Agents of agents</a>.</p>
     <div class="principle"><b>First principle</b><p>An agent that both builds and approves will approve its own mistakes. One that both plans and builds will skip the plan.</p><span>So: Each agent has one job and a written list of what it may not do. Mission Control sequences them and does none of their work.</span></div>
     <div class="grid g3">
       <div class="box s-mission"><h3>What every builder sees in Mission Control</h3><ul class="list"><li>Who has which outcome, and what is unassigned.</li><li>Every mission at its current step.</li><li>Each agent's status and last write-back.</li><li>Gates waiting on a person, the prioritization pipeline, and the scoreboard.</li></ul></div>
@@ -1449,6 +1463,7 @@ npm run command-center         # data for Command Center</pre></div>
         <tr><td>Context agent</td><td><a href="#context">Context</a></td><td>Keep the graph and the code index current</td><td>Alter a record or serve stale context</td></tr>
       </tbody>
     </table></div>
+    <p class="tiny" style="margin-top:8px">Built in the kit today: Mission Control, the Spend agent, the Outcome lead, the Spec, Eval and Plan agents, the Build pod with its implementers, the Verify panel with its judges, and the Ship agent. The Collect, Prioritize, Review, Pick, Observe, Learn and Context agents are roadmap; until then, people and existing tools run those steps.</p>
     <p class="label">Inside the Build pod</p>
     <p class="txt">The Build pod is a group of agents with roles of its own: integrator, architect, implementers, designer, QA and scribe. They are listed under <a href="#build">7 Build</a>.</p>
     <p class="totop"><a href="#overview">↑ Back to top</a></p>
@@ -1481,7 +1496,8 @@ npm run command-center         # data for Command Center</pre></div>
         <tr><td>What it learned</td><td>Anything a later agent should know</td></tr>
       </tbody>
     </table></div>
-    <div class="warn" style="margin-top:12px"><h3>No write-back, no hand-off</h3><p class="txt">Mission Control does not start the next agent until the Context agent has accepted the write-back. If the Context agent is down, write-backs queue and replay in order, and a write-back sent twice is recorded once. Superseded records are kept and marked, so the history of a decision can always be read.</p></div>
+    <div class="warn" style="margin-top:12px"><h3>No write-back, no hand-off</h3><p class="txt">Mission Control does not start the next agent until the write-back is recorded. Superseded records are kept and marked, so the history of a decision can always be read.</p></div>
+    <p class="tiny" style="margin-top:8px">Roadmap: the Context agent and the context graph are not built yet. Today agents write back to the Linear issue directly. Run events already carry an ID, so one sent twice is counted once.</p>
     <p class="totop"><a href="#overview">↑ Back to top</a></p>
   </section>
 
