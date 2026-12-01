@@ -107,6 +107,21 @@
       },
       "pick": null
     },
+    "plan": {
+      "class": "mid",
+      "data": "synthetic",
+      "providers": [
+        "anthropic",
+        "openai",
+        "google"
+      ],
+      "models": {
+        "claude": "sonnet",
+        "codex": null,
+        "gemini": null
+      },
+      "pick": null
+    },
     "build-pod": {
       "class": "mid",
       "data": "synthetic",

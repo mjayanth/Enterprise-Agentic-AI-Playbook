@@ -31,6 +31,7 @@ export const seats = {
   'outcome-lead': { data: 'synthetic', providers: ['anthropic'] },
   spec: { data: 'synthetic', providers: ['anthropic', 'openai', 'google'] },
   eval: { data: 'synthetic', providers: ['anthropic', 'openai', 'google'] },
+  plan: { data: 'synthetic', providers: ['anthropic', 'openai', 'google'] },
   'build-pod': { data: 'synthetic', providers: ['anthropic'] },
   implementer: { data: 'synthetic', providers: ['anthropic', 'openai', 'google'] },
   'verify-panel': { data: 'synthetic', providers: ['anthropic'] },
