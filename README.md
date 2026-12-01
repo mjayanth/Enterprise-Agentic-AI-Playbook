@@ -61,7 +61,7 @@ claude plugin install playbook@enterprise-agentic-ai-playbook
 claude --agent playbook:mission-control
 ```
 
-To give every builder in a company the same agents, add the marketplace to managed settings:
+To give every outcome owner in a company the same agents, add the marketplace to managed settings:
 
 ```json
 {
@@ -74,9 +74,9 @@ To give every builder in a company the same agents, add the marketplace to manag
 
 ## How work flows
 
-1. **Mission Control** reads an outcome. The **Spend agent** projects its cost and suggests a model per seat; the builder approves.
+1. **Mission Control** reads an outcome. The **Spend agent** projects its cost and suggests a model per seat; the outcome owner approves.
 2. The Plan agent proposes lanes. Mission Control runs `node tools/collisions.mjs` on them and every lane in flight, stacks any that collide, and writes each lane's packet. Agents can never write the packet.
-3. For each agent it starts, Mission Control asks the allocator for a model: `node tools/spend.mjs allocate --seat <seat> --tier <tier> --outcome <id>`, which reads the budget left from the event log. `confirm` means the cost is unknown and the builder must say yes; `pause` stops the run.
+3. For each agent it starts, Mission Control asks the allocator for a model: `node tools/spend.mjs allocate --seat <seat> --tier <tier> --outcome <id>`, which reads the budget left from the event log. `confirm` means the cost is unknown and the outcome owner must say yes; `pause` stops the run.
 4. Mission Control starts the **Outcome lead** in its own Paradev workspace with that model. The Outcome lead runs Spec, Eval and the Build pod, which starts one implementer per task.
 5. Mission Control starts the **Verify panel** and the **Ship agent** itself, so the agent that builds never chooses the agent that judges it.
 6. Every agent run is recorded with `node tools/spend.mjs record`. `npm run command-center` turns the log into Command Center's data.
@@ -89,7 +89,7 @@ Agents ask for a class of model (cheap, mid, strong) and `playbook/routing.mjs` 
 2. never goes below mid for medium risk, or below strong for high risk;
 3. uses only bake-off results that are conclusive: at least 10 tasks, and a 95% lower bound on the pass rate that clears the bar (90%);
 4. for seats whose tries the repository's tests can tell apart (the implementer), also weighs retrying a cheaper model, using pass@3 measured task by task;
-5. picks the lowest cost per passed task, and asks the builder to confirm when the cost or the budget left is unknown;
+5. picks the lowest cost per passed task, and asks the outcome owner to confirm when the cost or the budget left is unknown;
 6. pauses when the projected cost exceeds the model budget left ($5 per outcome by default), and never downgrades to fit.
 
 The budget covers model tokens. Sandbox minutes, CI minutes and the time gates wait on people are recorded as `infra` and `gate` events and reported beside it.
@@ -128,7 +128,7 @@ Eleven agents, the allocator, the guard and scope check, the collision check, th
 
 ### Roadmap
 
-- A shared lane store for lane state, file leases, the budget ledger and pause flags, so concurrent builders cannot claim the same files or spend the same budget.
+- A shared lane store for lane state, file leases, the budget ledger and pause flags, so concurrent outcome owners cannot claim the same files or spend the same budget.
 - A shared event store (today: a file; set `PLAYBOOK_EVENTS` to a shared path).
 - Recovery when Mission Control stops mid-dispatch.
 - Signed packets kept outside the worktree; packets that span several repositories.

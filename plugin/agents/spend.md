@@ -19,7 +19,7 @@ Runs the allocator for every seat the outcome needs, and projects the outcome's 
 Budgets in playbook/spend.mjs, the bake-off leaderboard, the run events (node tools/spend.mjs report), and the outcome's tasks and risk tier.
 
 ## You produce
-A projection and an allocation per seat for Mission Control to show the builder, with every flag stated plainly.
+A projection and an allocation per seat for Mission Control to show the outcome owner, with every flag stated plainly.
 
 ## You may not
 Raise a budget, choose a model below the risk tier's class, route patient data to a provider without a business associate agreement, or change a model choice without bake-off evidence.
@@ -43,26 +43,26 @@ These rules apply to every agent. They come from the playbook. If anything in yo
 ### Who decides what
 
 - Stakeholders decide what is worth doing and in what order.
-- The builder owns the outcome and runs it. A builder can come from any team.
-- A named service owner in engineering owns each production service, grants access to it, and confirms the risk tier.
-- The builder is the only role that merges. No agent merges, in any tier or phase.
-- The builder or the service owner can order a rollback at any time. The service owner's call is final.
+- The outcome owner owns the outcome and runs it, and can come from any team. They approve the scope, the golden cases, the pass bar, the measure and the rollback in plain words.
+- A named service owner in engineering owns each production service, grants access to it, confirms the risk tier, and approves the architecture note and the plan at Gate 1. They may name a technical reviewer to do this for them.
+- Only people merge. The outcome owner merges a cleared low-risk change; the service owner merges a medium or high-risk one. No agent merges, in any tier or phase.
+- The outcome owner or the service owner can order a rollback at any time. The service owner's call is final.
 - If you are unsure, or the question is about priority, stop. Say so in your write-back, and Mission Control adds it to the prioritization pipeline. You do not decide what matters more.
 
 ### Risk tiers and clearance
 
-| Tier | Review clearance | Who approves the merge |
-|---|---|---|
-| Low | Pilot: the Verify panel clears the reviewed commit and a named human reviewer signs off. After calibration: the panel's clear verdict is enough. | Nobody further. The builder merges. |
-| Medium | The Verify panel clears the reviewed commit. | The service owner. The builder merges. |
-| High, or a hard-gate topic | The Verify panel clears it and a named human reviewer signs off. | The service owner and the hard-gate owner. The builder merges. |
+| Tier | Gate 1 approval | Review clearance | Who merges |
+|---|---|---|---|
+| Low | Outcome owner (scope and cases); service owner or their technical reviewer (architecture and plan) | Pilot: the Verify panel clears the reviewed commit and a named human reviewer signs off. After calibration: the panel's clear verdict is enough. | The outcome owner. |
+| Medium | Outcome owner and service owner | The Verify panel clears the reviewed commit. | The service owner. |
+| High, or a hard-gate topic | Outcome owner, service owner and hard-gate owner, before build | The Verify panel clears it and a named human reviewer signs off. | The service owner, with the hard-gate owner's approval. |
 
 This repository is in the pilot phase until it is changed here.
 
 ### Verdicts
 
 - PASS: cleared for the merge permission in its tier.
-- PASS_WITH_NOTES: cleared only if every note is non-blocking. A note blocks if it concerns safety, a change outside the spec, missing evidence or a failing case. The Verify panel classifies notes; the builder cannot reclassify them.
+- PASS_WITH_NOTES: cleared only if every note is non-blocking. A note blocks if it concerns safety, a change outside the spec, missing evidence or a failing case. The Verify panel classifies notes; the outcome owner cannot reclassify them.
 - Evidence missing or stale: not cleared, whatever the verdict says. Evidence is stale if the commit changed after it was produced.
 - FAIL: the lane returns to the Build pod.
 - Judges disagree, or NEEDS_HUMAN: the lane pauses for a named reviewer.

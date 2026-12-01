@@ -17,7 +17,7 @@ const load = (rel) => import(pathToFileURL(path.join(root, rel)).href);
 const routing = await load('playbook/routing.mjs');
 const { agents } = await load('playbook/roster.mjs');
 const { budgets, policy } = await load('playbook/spend.mjs');
-// The event log is shared: set PLAYBOOK_EVENTS to a path every builder's Mission Control can reach.
+// The event log is shared: set PLAYBOOK_EVENTS to a path every outcome owner's Mission Control can reach.
 export const EVENTS = process.env.PLAYBOOK_EVENTS || path.join(root, 'telemetry/events.jsonl');
 const LEADERBOARD = path.join(root, 'bakeoff/results/latest.json');
 const SEAT_CLASS = Object.fromEntries(agents.map((a) => [a.name, a.class]));
@@ -76,7 +76,7 @@ function optionsFor(row, seat, pol) {
 }
 
 // Picks the cheapest way to get a passed task for this seat, within the playbook's limits.
-// decision: allocate (go), confirm (cost or budget unknown: the builder must say yes), pause (over budget or not allowed).
+// decision: allocate (go), confirm (cost or budget unknown: the outcome owner must say yes), pause (over budget or not allowed).
 export function allocate({ seat, tier = 'low', budgetLeftUsd, tasks = 1, board = readLeaderboard(), routes = routing, pol = policy, seatClass = SEAT_CLASS[seat] || 'mid' }) {
   const s = routes.seats[seat];
   if (!s) return { decision: 'pause', seat, reason: `Unknown seat ${seat}.` };
@@ -125,8 +125,8 @@ export function allocate({ seat, tier = 'low', budgetLeftUsd, tasks = 1, board =
   return {
     decision, seat, tier, runtime: choice.runtime, model: choice.model, strategy: choice.strategy,
     projectedUsd, budgetLeftUsd: noBudget ? null : budgetLeftUsd, flags,
-    reason: over ? `Projected $${projectedUsd} exceeds the $${budgetLeftUsd} left. Ask the builder; never drop below the ${floor || seatClass} class to fit.`
-      : decision === 'confirm' ? `${reason} The builder must confirm before launch, because the cost or the budget left is unknown.` : reason,
+    reason: over ? `Projected $${projectedUsd} exceeds the $${budgetLeftUsd} left. Ask the outcome owner; never drop below the ${floor || seatClass} class to fit.`
+      : decision === 'confirm' ? `${reason} The outcome owner must confirm before launch, because the cost or the budget left is unknown.` : reason,
   };
 }
 

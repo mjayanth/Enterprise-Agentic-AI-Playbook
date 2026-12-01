@@ -84,7 +84,7 @@ function checkGit(args) {
   }
   const sub = args[i];
   const rest = args.slice(i + 1);
-  if (sub === 'merge') block('merging is done by the builder, after review, never by an agent.');
+  if (sub === 'merge') block('merging is done by a person (the outcome owner or the service owner) after review, never by an agent.');
   if (sub === 'pull' && !rest.some((a) => a === '--rebase' || a === '-r' || a === '--ff-only')) block('git pull merges. Use git pull --rebase or --ff-only.');
   if (sub === 'push') {
     if (rest.some((a) => /^(-f|--force|--force-with-lease(=.*)?|--force-if-includes|--mirror)$/.test(a) || (/^-[a-z]+$/.test(a) && a.includes('f')))) block('force-pushing is not allowed.');
@@ -108,11 +108,11 @@ function checkGit(args) {
 function checkGh(args) {
   const words = args.filter((a) => !a.startsWith('-'));
   const pr = words.indexOf('pr');
-  if (pr !== -1 && words[pr + 1] === 'merge') block('merging is done by the builder, after review, never by an agent.');
+  if (pr !== -1 && words[pr + 1] === 'merge') block('merging is done by a person (the outcome owner or the service owner) after review, never by an agent.');
   if (pr !== -1 && words[pr + 1] === 'review' && args.some((a) => a === '--approve' || a === '-a')) block('agents never approve pull requests.');
   if (words[0] === 'api') {
     const text = args.join(' ');
-    if (/\/pulls\/[^/\s]+\/merge\b|\/merges\b/.test(text)) block('merging is done by the builder, never through the API.');
+    if (/\/pulls\/[^/\s]+\/merge\b|\/merges\b/.test(text)) block('merging is done by a person after review, never by an agent through the API.');
     if (/mergePullRequest|enablePullRequestAutoMerge|mergeBranch|addPullRequestReview/.test(text)) block('merging or approving through the GraphQL API is not allowed.');
     if (/\/rulesets|\/branches\/[^/\s]+\/protection/.test(text) && /-X\s*(PUT|POST|PATCH|DELETE)|--method\s*(PUT|POST|PATCH|DELETE)/i.test(text)) block('branch protection is changed by people, not agents.');
   }

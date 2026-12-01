@@ -3,9 +3,9 @@
 export const budgets = {
   // The model budget for one outcome: every seat and every retry, in model tokens only.
   // Sandbox compute, CI minutes and people's time are recorded and shown beside it, not inside it.
-  perOutcomeUsd: 5,         // set by the builder on 2026-12-01
+  perOutcomeUsd: 5,         // set on 2026-12-01
   perTeamMonthUsd: {},      // e.g. { operations: 400, growth: 250 }
-  owner: 'Set by the builder with stakeholders, in the prioritization pipeline.',
+  owner: 'Set by the outcome owner with stakeholders, in the prioritization pipeline.',
 };
 
 export const policy = {
