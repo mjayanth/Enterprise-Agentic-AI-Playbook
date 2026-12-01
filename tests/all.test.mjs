@@ -301,7 +301,7 @@ test('events are validated, deduplicated, and unknown cost stays unknown; budget
   const base = { outcome: 'JAY-5', lane: 'l1', seat: 'implementer', runtime: 'claude', model: 'haiku', tokensIn: 100, tokensOut: 50, durationMs: 1000, commit: 'abc' };
   const first = record({ ...base, costUsd: 0.01, result: 'pass', runId: 'JAY-5:l1:implementer:1' }, file);
   record({ ...base, eventId: first.eventId, costUsd: 0.01, result: 'pass' }, file);
-  record({ ...base, runtime: 'codex', model: 'default', costUsd: null, result: 'fail' }, file);
+  record({ ...base, runtime: 'gemini', model: 'default', costUsd: null, result: 'fail' }, file);
   record({ kind: 'infra', outcome: 'JAY-5', lane: 'l1', item: 'sandbox', minutes: 30, infraUsd: null }, file);
   record({ kind: 'gate', outcome: 'JAY-5', lane: 'l1', gate: 'G1', requestedAt: '2026-12-01T10:00:00Z', decidedAt: '2026-12-01T12:30:00Z', decision: 'approved' }, file);
   fs.appendFileSync(file, 'not json\n');
@@ -492,12 +492,15 @@ import { prices } from '../playbook/prices.mjs';
 test('cost is reported, else estimated from tokens and the price table, else unknown', () => {
   const p = prices.models['claude:sonnet'];
   assert.strictEqual(estimateCost({ runtime: 'claude', model: 'sonnet', tokensIn: 1e6, tokensOut: 1e5 }), +(p.inPerMTok + p.outPerMTok / 10).toFixed(6));
-  assert.strictEqual(estimateCost({ runtime: 'codex', model: 'default', tokensIn: 1000, tokensOut: 100 }), null, 'no price means no guess');
+  assert.strictEqual(estimateCost({ runtime: 'gemini', model: 'default', tokensIn: 1000, tokensOut: 100 }), null, 'an unknown default means no guess');
+  assert.strictEqual(estimateCost({ runtime: 'codex', model: 'default', tokensIn: 1e6, tokensOut: 1e5 }), estimateCost({ runtime: 'codex', model: 'gpt-6.2-sol', tokensIn: 1e6, tokensOut: 1e5 }), 'default resolves through its alias');
+  assert.strictEqual(estimateCost({ runtime: 'gemini', model: 'gemini-3.1-pro-preview', tokensIn: 1e6, tokensOut: 0 }), prices.models['gemini:gemini-3.1-pro-preview'].inPerMTok);
+  assert.strictEqual(estimateCost({ runtime: 'openai', model: 'nothing', tokensIn: 1, tokensOut: 1 }), null);
   assert.strictEqual(estimateCost({ runtime: 'claude', model: 'sonnet', tokensIn: null, tokensOut: 100 }), null, 'no tokens means no guess');
   assert.deepStrictEqual(costOf({ runtime: 'claude', model: 'sonnet', costUsd: 0.3, tokensIn: 1, tokensOut: 1 }), { usd: 0.3, source: 'reported' });
   assert.strictEqual(costOf({ runtime: 'claude', model: 'haiku', tokensIn: 20000, tokensOut: 2000 }).source, 'estimated');
   assert.strictEqual(costOf({ runtime: 'gemini', model: 'default', tokensIn: 20000, tokensOut: 2000 }).source, 'unknown');
-  const fake = { models: { 'codex:default': { inPerMTok: 1, outPerMTok: 2 } } };
+  const fake = { aliases: {}, models: { 'codex:default': { inPerMTok: 1, outPerMTok: 2 } } };
   assert.strictEqual(estimateCost({ runtime: 'codex', model: 'default', tokensIn: 1e6, tokensOut: 1e6 }, fake), 3);
 });
 

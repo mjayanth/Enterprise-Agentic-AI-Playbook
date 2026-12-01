@@ -700,13 +700,13 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     <div class="grid g3">
       <div class="box"><h3>Cost per outcome</h3><p class="txt">Model and infrastructure spend in dollars, people's time in hours, kept apart and never merged into one number.</p></div>
       <div class="box"><h3>Cost per passed task</h3><p class="txt">By seat and model, measured in real runs and compared with the bake-off's figure. A widening gap is a routing problem.</p></div>
-      <div class="box"><h3>Cost against value</h3><p class="txt">Spend next to the hours or queue removed each week, from the measure written in Collect. The worked example spent about $1.30 to save about 10 hours a week.</p></div>
+      <div class="box"><h3>Cost against value</h3><p class="txt">Spend next to the hours or queue removed each week, from the measure written in Collect. The worked example spent about $1.40 to save about 10 hours a week.</p></div>
     </div>
 
     <p class="label">Every figure says where it came from</p>
     <div class="grid g3">
       <div class="box"><h3>Reported</h3><p class="txt">The runtime returned the cost. Claude Code does today.</p></div>
-      <div class="box"><h3>Estimated</h3><p class="txt">Token counts times the versioned price table. Ignores prompt-cache discounts, so it usually runs slightly high. Codex and Gemini runs are estimated once their prices are filled in.</p></div>
+      <div class="box"><h3>Estimated</h3><p class="txt">Token counts times the versioned price table. Ignores prompt-cache discounts, so it usually runs slightly high. Codex runs are estimated at gpt-6.2-sol prices; Gemini runs are estimated once a Gemini model is pinned, because the CLI's default model is not documented.</p></div>
       <div class="box"><h3>Unknown</h3><p class="txt">Neither. Counted on its own, never as zero, and it turns budget left into an upper bound.</p></div>
     </div>
 
@@ -1349,7 +1349,7 @@ node tools/spend.mjs record '{"outcome":"JAY-41",
   "seat": "implementer", "tier": "low",
   "runtime": "claude", "model": "haiku",
   "strategy": "retry-3",
-  "projectedUsd": 0.09, "budgetLeftUsd": 3.73,
+  "projectedUsd": 0.09, "budgetLeftUsd": 3.63,
   "reason": "Cheapest approach that clears
              the 0.9 pass bar on this seat's bake-off."
 }</pre><p class="tiny" style="margin-top:8px">Illustrative. No bake-off has run yet, so today every seat gets its class default, its cost is unknown, and the decision is confirm: the outcome owner sees the unknown cost and says yes before launch.</p></div>
@@ -1407,12 +1407,12 @@ node tools/spend.mjs record '{"outcome":"JAY-41",
 
     <div class="ccm" aria-label="Command Center mock with sample data">
       <div class="ccm-head"><b>Command Center</b><span class="ccm-note">Sample runs</span></div>
-      <p class="ccm-take">15 agent runs across 2 outcomes, and 73% passed. Known spend is $2.40, and 2 runs reported no cost, so true spend is higher.</p>
+      <p class="ccm-take">15 agent runs across 2 outcomes, and 73% passed. Spend is $2.50, of which $0.10 is estimated from tokens, and 1 run has no cost, so true spend is higher.</p>
       <div class="ccm-tiles">
         <div><span>Agent runs</span><b>15</b></div>
         <div><span>Passed, %</span><b>73</b></div>
-        <div><span>Known spend, USD</span><b>2.40</b></div>
-        <div><span>No cost reported</span><b class="warn-t">2</b></div>
+        <div><span>Spend, USD</span><b>2.50</b></div>
+        <div><span>Cost unknown</span><b class="warn-t">1</b></div>
         <div><span>Failed or blocked</span><b class="bad-t">4</b></div>
       </div>
       <div class="ccm-row">
@@ -1421,7 +1421,7 @@ node tools/spend.mjs record '{"outcome":"JAY-41",
           <div class="scroll"><table class="mini">
             <thead><tr><th>Outcome</th><th class="n">Runs</th><th class="n">Passed %</th><th class="n">Spend</th><th class="n">Budget left</th></tr></thead>
             <tbody>
-              <tr><td>SAMPLE-1</td><td class="n">9</td><td class="n">89</td><td class="n">≥ 1.27</td><td class="n warn-t">≤ 3.73</td></tr>
+              <tr><td>SAMPLE-1</td><td class="n">9</td><td class="n">89</td><td class="n">≥ 1.37</td><td class="n warn-t">≤ 3.63</td></tr>
               <tr><td>SAMPLE-2</td><td class="n">6</td><td class="n bad-t">50</td><td class="n">1.13</td><td class="n">3.87</td></tr>
             </tbody>
           </table></div>
@@ -1514,14 +1514,14 @@ node tools/spend.mjs record '{"outcome":"JAY-41",
         <tr><td>15:12</td><td>Outcome</td><td>Eval agent · Sonnet</td><td>The five cases written as failing tests, for Gate 1</td><td>pass</td><td>0.16</td></tr>
         <tr><td>15:18</td><td>Test and fix</td><td>Implementer · Haiku</td><td>Task 1, the rules. Treated an empty reason as present, so case 5 stayed red</td><td>fail</td><td>0.04</td></tr>
         <tr><td>15:24</td><td>Test and fix</td><td>Implementer · Haiku</td><td>Second try: all five cases green</td><td>pass</td><td>0.05</td></tr>
-        <tr><td>15:30</td><td>Task</td><td>Implementer · Codex</td><td>Task 2, the note sent with an escalation, stacked on task 1; earlier cases still green</td><td>pass</td><td>unknown</td></tr>
+        <tr><td>15:30</td><td>Task</td><td>Implementer · Codex</td><td>Task 2, the note sent with an escalation, stacked on task 1; earlier cases still green</td><td>pass</td><td>≈ 0.10, estimated</td></tr>
         <tr><td>15:36</td><td>Lane</td><td>Verify panel · Opus, via Paradev</td><td>Diff and sandbox evidence for the reviewed commit; every file inside the packet</td><td>pass</td><td>0.62</td></tr>
         <tr><td>15:42</td><td>Lane</td><td>Judge · Gemini</td><td>Cross-vendor judge: PASS, no blocking notes</td><td>pass</td><td>unknown</td></tr>
         <tr><td>Day 4</td><td>Outcome</td><td>Ship agent · Haiku, via Paradev</td><td>Exact commit deployed, healthy, read-only smoke passed. Released</td><td>pass</td><td>0.01</td></tr>
       </tbody>
     </table></div>
     <div class="grid g3" style="margin-top:12px">
-      <div class="box"><h3>What it cost</h3><p class="txt">At least $1.27 of model spend, plus two runs whose cost was not reported, against a $5 budget. About 2 hours of people's time in all, against roughly 10 hours of manual checking saved every week.</p></div>
+      <div class="box"><h3>What it cost</h3><p class="txt">At least $1.37 of model spend, including $0.10 estimated from tokens for the Codex run, plus one judge run whose cost is unknown, against a $5 budget. About 2 hours of people's time in all, against roughly 10 hours of manual checking saved every week.</p></div>
       <div class="box"><h3>Where the loop paid off</h3><p class="txt">The empty-reason case, written by the outcome owner, caught the first try in seconds for four cents. Nobody reviewed a broken pull request.</p></div>
       <div class="box"><h3>What Learn keeps</h3><p class="txt">Empty-is-missing becomes a permanent case for every rule that reads a text field.</p></div>
     </div>

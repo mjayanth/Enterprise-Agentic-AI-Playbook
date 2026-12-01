@@ -134,7 +134,9 @@ export function allocate({ seat, tier = 'low', budgetLeftUsd, tasks = 1, board =
 // ---------- cost: reported, estimated, or unknown ----------
 // Estimated cost from token counts and the price table. Null when tokens or a price are missing: no figure is guessed.
 export function estimateCost({ runtime, model, tokensIn, tokensOut }, table = prices) {
-  const price = table.models[`${runtime}:${model}`];
+  const key = `${runtime}:${model}`;
+  const resolved = table.aliases && key in table.aliases ? table.aliases[key] : key;
+  const price = resolved ? table.models[resolved] : null;
   if (!price || !finite(tokensIn) || !finite(tokensOut)) return null;
   return +((tokensIn * price.inPerMTok + tokensOut * price.outPerMTok) / 1e6).toFixed(6);
 }
