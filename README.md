@@ -5,6 +5,8 @@
 A playbook for building with AI agents across a company, and the agents to run it. Every step runs as a loop with an exit test, a cap and a way back, so agents can try again cheaply and nothing ships on a single guess.
 
 - **Read the playbook:** https://mjayanth.github.io/Enterprise-Agentic-AI-Playbook/
+- **New here:** start with the [Start here](https://mjayanth.github.io/Enterprise-Agentic-AI-Playbook/#start) section, or the [architecture diagram](https://mjayanth.github.io/Enterprise-Agentic-AI-Playbook/architecture.html).
+- **First outcome:** copy [templates/first-outcome.md](templates/first-outcome.md) into a Linear issue, and write cases with [templates/golden-cases.md](templates/golden-cases.md).
 - **Run the agents:** this repository is a Claude Code plugin marketplace, and every agent is also written to `AGENTS.md` for Codex, Gemini and other runtimes.
 
 ## What is in it
@@ -12,6 +14,8 @@ A playbook for building with AI agents across a company, and the agents to run i
 | Path | What it is | Edit it? |
 |---|---|---|
 | `index.html` | The playbook page, served by GitHub Pages | Yes |
+| `architecture.html` | One-page architecture diagram, made with Archify | Regenerate |
+| `templates/` | The first-outcome and golden-case templates for outcome owners | Yes |
 | `playbook/core.md` | Rules every agent follows: decision rights, approval table, verdicts, hard gates, evidence, data, write-back | Yes |
 | `playbook/roster.mjs` | Each agent: what it reads, does, produces, may not do, hands to and writes back, plus its model class, tools, the agents it may call, and its checks | Yes |
 | `playbook/routing.mjs` | Model routing: class to model per runtime, data class per seat, which vendors may hold patient data | Yes |

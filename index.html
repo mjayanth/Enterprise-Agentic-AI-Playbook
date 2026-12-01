@@ -253,6 +253,20 @@ tbody tr:first-child td { border-top: 0; }
 .box > .flowtag { margin-bottom: 10px; }
 
 /* ---- playbook additions ---- */
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.cta a { display: inline-block; padding: 9px 16px; border-radius: 999px; background: var(--panel-soft); color: var(--text); text-decoration: none; font-weight: 500; font-size: 13.5px; }
+.cta a:hover { background: var(--line); }
+.cta a.cta-main { background: var(--text); color: var(--bg); }
+.cta a.cta-main:hover { opacity: .88; background: var(--text); }
+table.raci td:not(:first-child), table.raci th:not(:first-child) { text-align: center; white-space: nowrap; }
+table.raci td:not(:first-child) { color: var(--text); font-weight: 500; }
+table.raci { min-width: 1000px; }
+table.raci td:first-child { min-width: 240px; }
+.gloss { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; margin: 0; }
+@media (max-width: 760px) { .gloss { grid-template-columns: 1fr; } }
+.gloss > div { padding: 10px 0; border-top: 1px solid var(--line); min-width: 0; }
+.gloss dt { font-weight: 600; font-size: 13.5px; margin-bottom: 2px; }
+.gloss dd { margin: 0; color: var(--muted); font-size: 13px; }
 .side-gh { margin: -6px 12px 10px; font-size: 12.5px; }
 .side-gh a { color: var(--accent); text-decoration: none; }
 .side-gh a:hover { text-decoration: underline; }
@@ -321,6 +335,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     <p class="side-gh"><a href="https://github.com/mjayanth/Enterprise-Agentic-AI-Playbook">Agents and code on GitHub ↗</a></p>
     <nav id="nav">
       <a href="#overview"><span class="nm">Overview</span></a>
+      <a href="#start"><span class="nm">Start here</span></a>
       <a href="#loops"><span class="nm">Loop execution</span></a>
       <p class="side-h">Cross-functional flow</p>
       <a href="#collect"><span class="num">1</span><span class="nm">Collect</span></a>
@@ -341,11 +356,14 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
       <a href="#command-center"><span class="nm">Command Center</span></a>
       <a href="#example"><span class="nm">A worked example</span></a>
       <a href="#setup"><span class="nm">Setup</span></a>
+      <a href="#rollout"><span class="nm">Rollout</span></a>
       <p class="side-h">Foundations</p>
+      <a href="#roles"><span class="nm">Roles</span></a>
       <a href="#agents"><span class="nm">The agents</span></a>
       <a href="#context"><span class="nm">Context</span></a>
       <a href="#systems"><span class="nm">System of systems</span></a>
       <a href="#principles"><span class="nm">First principles</span></a>
+      <a href="#glossary"><span class="nm">Glossary</span></a>
     </nav>
   </aside>
   <div class="content">
@@ -354,6 +372,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     <header class="top">
       <h1>Anyone can build. Engineering makes it scale.</h1>
       <p class="sub">An outcome owner can sit in any team: operations, growth, support or engineering. You do not need a computer science degree to be one. Every outcome owner works the same way, through two loops. In the cross-functional loop, outcome owners and stakeholders decide what matters. In the Mission Control loop, an outcome owner picks an outcome and runs it to proof with agents. Engineering keeps the guardrails every outcome owner shares: the agents, the gates and the context. Every step runs as a loop with an exit test, a cap and a way back, so agents can try again cheaply and nothing ships on a single guess.</p>
+      <p class="cta"><a class="cta-main" href="#start">New here? Start here</a><a href="https://mjayanth.github.io/Enterprise-Agentic-AI-Playbook/architecture.html">Architecture diagram ↗</a></p>
     </header>
     <figure>
       <div class="loop scroll">
@@ -506,6 +525,9 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
       <a class="box" href="#command-center"><h3>Command Center</h3><p class="txt">Every run, pass and dollar on one page.</p></a>
       <a class="box" href="#example"><h3>A worked example</h3><p class="txt">One outcome from start to Released, run by run.</p></a>
       <a class="box" href="#setup"><h3>Setup</h3><p class="txt">The plugin, Paradev, the locks that matter, and the first pilot.</p></a>
+      <a class="box" href="#rollout"><h3>Rollout</h3><p class="txt">Four phases, each with a numeric exit gate, and how adoption is measured.</p></a>
+      <a class="box" href="#roles"><h3>Roles</h3><p class="txt">Who decides, does, is asked and is told, for every decision.</p></a>
+      <a class="box" href="#glossary"><h3>Glossary</h3><p class="txt">Every term in one line.</p></a>
     </div>
 
     <p class="label">What holds it together</p>
@@ -515,6 +537,41 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
       <a class="box" href="#systems"><h3>System of systems</h3><p class="txt">Six systems, each owning one kind of truth, joined by written contracts.</p></a>
       <a class="box" href="#principles"><h3>First principles</h3><p class="txt">The facts about agents and software that each rule is derived from.</p></a>
     </div>
+  </section>
+
+  <section class="view" id="view-start">
+    <h2>Start here</h2>
+    <p class="lede">This page is long because it covers every step. You do not need all of it to begin. Find your role below, read the week plan, and come back to the rest when a step asks for it.</p>
+    <div class="warn"><h3>Status: pre-pilot</h3><p class="txt">The agents, the guards and the cost controls are built and tested, but no outcome has run end to end yet. The first phase is engineering running three outcomes itself, so that by the time an outcome owner from another team starts, every step has been tried. See <a href="#rollout">Rollout</a>.</p></div>
+
+    <p class="label">Which one are you?</p>
+    <div class="grid g3">
+      <div class="box"><h3>Outcome owner</h3><p class="txt">You own a problem your team has and want it solved. You can come from any team. You write the outcome, approve the scope and the golden cases in plain words, and merge a low-risk change once it is cleared. You never need to read code.</p><p class="tiny" style="margin-top:8px">About 2 hours across your first week.</p></div>
+      <div class="box"><h3>Service owner</h3><p class="txt">You are the engineer accountable for a production service. You confirm the risk tier, approve the architecture and the plan, grant access, and merge medium and high-risk changes. You can name a technical reviewer to share this.</p><p class="tiny" style="margin-top:8px">About 30 minutes per outcome.</p></div>
+      <div class="box"><h3>Platform owner</h3><p class="txt">You keep the agents, the rules, the guards, the bake-off and Command Center running, train outcome owners, and hold office hours. Start with <a href="#setup">Setup</a> and the <a href="https://mjayanth.github.io/Enterprise-Agentic-AI-Playbook/architecture.html">architecture diagram</a>.</p><p class="tiny" style="margin-top:8px">A part-time role during the pilot.</p></div>
+    </div>
+
+    <p class="label">Your first outcome in a week</p>
+    <p class="txt" style="margin-bottom:10px">For an outcome owner on the small-change path: one task, low risk, nothing that touches a hard gate.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>When</th><th>You do</th><th>Done when</th></tr></thead>
+      <tbody>
+        <tr><td>Day 1</td><td>Get named as an outcome owner in Linear, paired with a service owner and a technical buddy. Pick a manual step that costs your team time and fill in the <a href="https://github.com/mjayanth/Enterprise-Agentic-AI-Playbook/blob/main/templates/first-outcome.md">first outcome template</a>.</td><td>Who is stuck, today's workaround, its cost per week, the target and the measurement window are written down.</td></tr>
+        <tr><td>Day 2</td><td>Bring it to office hours. The service owner confirms the tier and grants access. Write three to five <a href="https://github.com/mjayanth/Enterprise-Agentic-AI-Playbook/blob/main/templates/golden-cases.md">golden cases</a>: input, right answer, why. Include an edge case and one that must be refused or escalated.</td><td>Low risk is confirmed and the cases are written.</td></tr>
+        <tr><td>Day 3</td><td>Your buddy starts the run with you. At Gate 1, read the spec in plain language: is the scope right, is the rollback clear? Approve the cases. The service owner approves the architecture.</td><td>Both approvals are on the issue.</td></tr>
+        <tr><td>Day 4</td><td>Read the decision card on the pull request. On FAIL or NEEDS_HUMAN, bring it to office hours. On a clear verdict, get the pilot reviewer's sign-off and merge.</td><td>Merged.</td></tr>
+        <tr><td>Day 5</td><td>Check the Ship agent marked it Released. Book the measurement date. Post three lines: what changed, the evidence, what you would do differently.</td><td>Released, with a measurement date, and you could explain every golden case to a stakeholder.</td></tr>
+      </tbody>
+    </table></div>
+
+    <p class="label">What you actually look at today</p>
+    <div class="grid g3">
+      <div class="box"><h3>The Linear issue</h3><p class="txt">Your outcome, its status, and every agent's write-back, in order. This is where you approve and where questions come to you.</p></div>
+      <div class="box"><h3>The pull request</h3><p class="txt">The change, the sandbox it ran on, and the Verify panel's decision card. You read the card, not the code.</p></div>
+      <div class="box"><h3>Command Center</h3><p class="txt">Runs, passes and spend per outcome, exported after each outcome. A live board that updates on its own is planned, not built.</p></div>
+    </div>
+    <p class="tiny" style="margin-top:10px">New words are defined in the <a href="#glossary">Glossary</a>. The whole system on one page: the <a href="https://mjayanth.github.io/Enterprise-Agentic-AI-Playbook/architecture.html">architecture diagram</a>.</p>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
   </section>
 
   <section class="view" id="view-loops">
@@ -1229,6 +1286,40 @@ node tools/spend.mjs record '{"outcome":"JAY-41",
       <div class="box"><h3>Pause, never downgrade</h3><p class="txt">A projected overrun stops the run and goes to the outcome owner. Quality below the risk floor is not on the menu.</p></div>
       <div class="box"><h3>Unknown is unknown</h3><p class="txt">A runtime that reports no cost is recorded as unknown, never as zero, and Command Center counts those runs on their own.</p></div>
     </div>
+    <p class="label">Three kinds of cost, kept apart</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Bucket</th><th>What it counts</th><th>Recorded as</th><th>Starting cap</th><th>When the cap is hit</th></tr></thead>
+      <tbody>
+        <tr><td>Model</td><td>Tokens for every seat and every retry</td><td>run events</td><td>$5 per outcome</td><td>The allocator pauses. Enforced in code.</td></tr>
+        <tr><td>Infrastructure</td><td>Sandbox time and CI minutes</td><td>infra events</td><td>$3 per outcome</td><td>An alert in Command Center. Enforcement is roadmap.</td></tr>
+        <tr><td>People</td><td>Time gates wait on a person</td><td>gate events</td><td>8 working hours per gate</td><td>Goes to the backup approver.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="tiny" style="margin-top:8px">People's time is shown in hours, never turned into dollars or added to the budget. Wherever any cost in a row is unknown, Command Center shows spend as at least the known figure and budget left as at most.</p>
+
+    <p class="label">Sandboxes by risk tier</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Tier</th><th>While tasks are built</th><th>Evidence for Gate 2</th><th>Migrations</th></tr></thead>
+      <tbody>
+        <tr><td>Low</td><td>One sandbox per lane, redeployed on each commit, data restored from a seed snapshot</td><td>One fresh rebuild on the reviewed commit</td><td>From zero</td></tr>
+        <tr><td>Medium</td><td>As for low</td><td>Fresh rebuild on the reviewed commit</td><td>From zero, and as an upgrade from the production schema</td></tr>
+        <tr><td>High</td><td>As for low</td><td>A fresh sandbox for every reviewed commit, never reused</td><td>Up and down, rehearsing the rollback on production-shaped synthetic data</td></tr>
+      </tbody>
+    </table></div>
+    <p class="tiny" style="margin-top:8px">A sandbox is rebuilt when migrations, the lockfile, the seed or infrastructure config change. It suspends after 2 idle hours, is destroyed at 24 hours or within 15 minutes of merge, and an hourly sweep removes orphans. At most two per outcome.</p>
+
+    <p class="label">How fast the loops should turn</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Measure</th><th>From and to</th><th>Starting target, low risk</th></tr></thead>
+      <tbody>
+        <tr><td>Time to first verdict</td><td>Gate 1 approved to the first Verify panel verdict</td><td>Half within 45 minutes, nine in ten within 2 hours</td></tr>
+        <tr><td>Lane cycle time</td><td>Gate 1 to a clear verdict on the reviewed commit, agent time and waiting time shown apart</td><td>Nine in ten within a working day</td></tr>
+        <tr><td>Sandbox ready</td><td>Requested to usable</td><td>3 minutes warm, 15 cold</td></tr>
+        <tr><td>Gate wait</td><td>Requested to decided</td><td>Half within 2 hours, nine in ten within 8 working hours</td></tr>
+        <tr><td>Stalled lane</td><td>No event for 20 minutes is quiet and gets polled; 60 minutes is stalled; three failures in a row on one task is spinning</td><td>Waiting on a person is shown apart, never as stalled</td></tr>
+      </tbody>
+    </table></div>
+    <p class="tiny" style="margin-top:8px">Starting values, to be reset from pilot data.</p>
     <p class="totop"><a href="#overview">↑ Back to top</a></p>
   </section>
 
@@ -1304,44 +1395,70 @@ node tools/spend.mjs record '{"outcome":"JAY-41",
 
   <section class="view" id="view-example">
     <h2>A worked example</h2>
-    <p class="lede">One low-risk outcome from start to Released, using the runs Command Center's sample shows for it. The outcome: a budget override must reject invalid input instead of saving it. Times and costs are illustrative.</p>
+    <p class="lede">One low-risk outcome from a support operations lead, from the first note to Released. The agent runs match the sample data in Command Center. Times, costs and volumes are illustrative.</p>
     <div class="grid g4">
-      <div class="box"><h3>Outcome</h3><p class="txt">SAMPLE-1: overrideBudget throws a RangeError for a negative, empty or non-numeric amount.</p></div>
-      <div class="box"><h3>Risk</h3><p class="txt">Low. Reversible, one service, no hard-gate topic. The service owner confirmed it.</p></div>
-      <div class="box"><h3>Budget</h3><p class="txt">$5. Spent $1.27 that was reported, plus two runs whose cost was not.</p></div>
-      <div class="box"><h3>Time</h3><p class="txt">About 50 minutes of agent time, plus the outcome owner's two approvals.</p></div>
+      <div class="box"><h3>Who is stuck</h3><p class="txt">Support agents check every trial-extension request by hand: about 35 a day at 3 minutes each, close to two hours of support time daily.</p></div>
+      <div class="box"><h3>The outcome</h3><p class="txt">Eligible requests are approved without a manual check. Everything else goes to the support queue as today.</p></div>
+      <div class="box"><h3>The measure</h3><p class="txt">At least 70% approved automatically within two weeks, and no wrong approval in a weekly audit of 20.</p></div>
+      <div class="box"><h3>Risk</h3><p class="txt">Low. No money moves, a switch turns it off, and the service owner confirmed it.</p></div>
     </div>
-    <p class="label">The runs, in order</p>
+
+    <p class="label">The golden cases the outcome owner wrote</p>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Request</th><th>Right answer</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Plus plan, account 30 days old, no earlier extension, reason given</td><td>Approve</td><td>Meets every rule</td></tr>
+        <tr><td>2</td><td>Same, but one extension already used</td><td>Escalate</td><td>One extension per account</td></tr>
+        <tr><td>3</td><td>Enterprise plan</td><td>Escalate</td><td>Enterprise trials are handled by account managers</td></tr>
+        <tr><td>4</td><td>No reason field at all</td><td>Escalate</td><td>A reason is required</td></tr>
+        <tr><td>5</td><td>Reason field present but empty</td><td>Escalate</td><td>An empty reason is no reason</td></tr>
+      </tbody>
+    </table></div>
+    <p class="tiny" style="margin-top:8px">The rules run on a small rules engine like the practice service in the repository: each rule passes, fails or finds the field missing, and anything short of a full pass escalates to a person.</p>
+
+    <p class="label">The week, from the outcome owner's side</p>
+    <div class="scroll"><table>
+      <thead><tr><th>When</th><th>Who</th><th>What happened</th><th>Their time</th></tr></thead>
+      <tbody>
+        <tr><td>Day 1</td><td>Outcome owner</td><td>Filled in the first outcome template with the queue numbers.</td><td>30 min</td></tr>
+        <tr><td>Day 2</td><td>Outcome owner, service owner</td><td>Office hours. Tier confirmed Low, access granted. The five golden cases written.</td><td>45 min, 15 min</td></tr>
+        <tr><td>Day 3</td><td>Agents</td><td>Spec, evals and plan drafted. Gate 1: the outcome owner approved the scope and cases; the service owner's technical reviewer approved the architecture.</td><td>15 min, 20 min</td></tr>
+        <tr><td>Day 3</td><td>Agents</td><td>Built, judged and cleared, run by run as below.</td><td>none</td></tr>
+        <tr><td>Day 4</td><td>Reviewer, outcome owner</td><td>The pilot reviewer signed off; the outcome owner merged. The Ship agent marked it Released.</td><td>10 min, 5 min</td></tr>
+      </tbody>
+    </table></div>
+
+    <p class="label">The agent runs</p>
     <div class="scroll"><table>
       <thead><tr><th>Time</th><th>Loop</th><th>Agent and model</th><th>What happened</th><th>Result</th><th>USD</th></tr></thead>
       <tbody>
-        <tr><td>14:55</td><td>Allocation</td><td>Spend agent</td><td>Projected the outcome with retries; the outcome owner approved the route</td><td>—</td><td>—</td></tr>
-        <tr><td>15:00</td><td>Outcome</td><td>Outcome lead · Sonnet, via Paradev</td><td>Opened workspace SAMPLE-1, wrote the packet, started Spec</td><td>pass</td><td>0.21</td></tr>
-        <tr><td>15:06</td><td>Outcome</td><td>Spec agent · Sonnet</td><td>One short spec block: the three invalid inputs, the error, the rollback</td><td>pass</td><td>0.18</td></tr>
-        <tr><td>15:12</td><td>Outcome</td><td>Eval agent · Sonnet</td><td>Five golden cases written as failing tests. Gate 1: the outcome owner approved them</td><td>pass</td><td>0.16</td></tr>
-        <tr><td>15:18</td><td>Test and fix</td><td>Implementer · Haiku</td><td>Task 1, validation. Missed the empty string, so its case stayed red</td><td>fail</td><td>0.04</td></tr>
-        <tr><td>15:24</td><td>Test and fix</td><td>Implementer · Haiku</td><td>Second attempt: every task 1 case green</td><td>pass</td><td>0.05</td></tr>
-        <tr><td>15:30</td><td>Task</td><td>Implementer · Codex</td><td>Task 2, the error message, stacked on task 1. Every earlier case still green</td><td>pass</td><td>unknown</td></tr>
-        <tr><td>15:36</td><td>Lane</td><td>Verify panel · Opus, via Paradev</td><td>Read the diff and the sandbox evidence for the reviewed commit</td><td>pass</td><td>0.62</td></tr>
+        <tr><td>14:55</td><td>Allocation</td><td>Spend agent</td><td>Projected the outcome; cost unknown for two seats, so the outcome owner confirmed the route</td><td>—</td><td>—</td></tr>
+        <tr><td>15:00</td><td>Outcome</td><td>Outcome lead · Sonnet, via Paradev</td><td>Opened workspace SAMPLE-1 and started Spec</td><td>pass</td><td>0.21</td></tr>
+        <tr><td>15:06</td><td>Outcome</td><td>Spec agent · Sonnet</td><td>One short spec block: the four rules, the escalation path, the switch to turn it off</td><td>pass</td><td>0.18</td></tr>
+        <tr><td>15:12</td><td>Outcome</td><td>Eval agent · Sonnet</td><td>The five cases written as failing tests, for Gate 1</td><td>pass</td><td>0.16</td></tr>
+        <tr><td>15:18</td><td>Test and fix</td><td>Implementer · Haiku</td><td>Task 1, the rules. Treated an empty reason as present, so case 5 stayed red</td><td>fail</td><td>0.04</td></tr>
+        <tr><td>15:24</td><td>Test and fix</td><td>Implementer · Haiku</td><td>Second try: all five cases green</td><td>pass</td><td>0.05</td></tr>
+        <tr><td>15:30</td><td>Task</td><td>Implementer · Codex</td><td>Task 2, the note sent with an escalation, stacked on task 1; earlier cases still green</td><td>pass</td><td>unknown</td></tr>
+        <tr><td>15:36</td><td>Lane</td><td>Verify panel · Opus, via Paradev</td><td>Diff and sandbox evidence for the reviewed commit; every file inside the packet</td><td>pass</td><td>0.62</td></tr>
         <tr><td>15:42</td><td>Lane</td><td>Judge · Gemini</td><td>Cross-vendor judge: PASS, no blocking notes</td><td>pass</td><td>unknown</td></tr>
-        <tr><td>15:45</td><td>Outcome</td><td>Outcome owner and pilot reviewer</td><td>The reviewer signed off; the outcome owner merged</td><td>—</td><td>—</td></tr>
-        <tr><td>15:48</td><td>Outcome</td><td>Ship agent · Haiku, via Paradev</td><td>Exact commit deployed, healthy, read-only smoke passed. Released</td><td>pass</td><td>0.01</td></tr>
+        <tr><td>Day 4</td><td>Outcome</td><td>Ship agent · Haiku, via Paradev</td><td>Exact commit deployed, healthy, read-only smoke passed. Released</td><td>pass</td><td>0.01</td></tr>
       </tbody>
     </table></div>
     <div class="grid g3" style="margin-top:12px">
-      <div class="box"><h3>Where the loop paid off</h3><p class="txt">The implementer's first try failed, and the test-and-fix loop caught it in seconds for four cents. Nobody reviewed a broken pull request.</p></div>
-      <div class="box"><h3>Where models were mixed</h3><p class="txt">Haiku and Codex built; Opus and Gemini judged. No vendor judged its own work, and the cheap seats did most of the runs.</p></div>
-      <div class="box"><h3>What Learn takes from it</h3><p class="txt">The missed empty string becomes a permanent golden case, so every later change to that function is checked for it.</p></div>
+      <div class="box"><h3>What it cost</h3><p class="txt">At least $1.27 of model spend, plus two runs whose cost was not reported, against a $5 budget. About 2 hours of people's time in all, against roughly 10 hours of manual checking saved every week.</p></div>
+      <div class="box"><h3>Where the loop paid off</h3><p class="txt">The empty-reason case, written by the outcome owner, caught the first try in seconds for four cents. Nobody reviewed a broken pull request.</p></div>
+      <div class="box"><h3>What Learn keeps</h3><p class="txt">Empty-is-missing becomes a permanent case for every rule that reads a text field.</p></div>
     </div>
     <p class="label">The write-back the Verify panel leaves</p>
 <pre class="cmd">Agent: verify-panel
 Outcome: SAMPLE-1
 Read: issue rev 7, commit 3f2a91c, sandbox pr-212
-Did: read the diff; ran 5 golden cases on the sandbox; started 2 judges (Opus, Gemini)
-Decided: PASS. Low risk, pilot phase: the named reviewer signs off before merge
+Did: scope check against the issued packet (in scope); ran 5 golden cases on the sandbox;
+     started 2 judges (Opus; Gemini, cross-vendor)
+Decided: PASS. Low risk, pilot phase: the named reviewer signs off, then the outcome owner merges
 Evidence: sandbox pr-212 eval run, both judge verdicts
 Not verified: production behaviour (the Ship agent's step)
-Learned: the empty-string case was missing from the first draft of evals</pre>
+Learned: an empty text field must count as missing</pre>
     <p class="totop"><a href="#overview">↑ Back to top</a></p>
   </section>
 
@@ -1423,6 +1540,67 @@ npm run command-center         # data for Command Center</pre></div>
       <li>The Collect, Prioritize, Review, Pick, Observe, Learn and Context agents, the context graph, and cost estimates for runtimes that do not report cost.</li>
     </ul></div>
     <div class="warn" style="margin-top:12px"><h3>Not run yet</h3><p class="txt">Eleven agents, the allocator, the guard and scope check, the collision check, the judge script, the bake-off and the Command Center export are built and pass 49 static checks. No agent has been dispatched through Paradev yet, no live bake-off has run, and whether Paradev reports cost per run is unchecked. The first pilot outcome settles all three.</p></div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-rollout">
+    <h2>Rollout</h2>
+    <p class="lede">Autonomy widens on evidence, and so does the number of people. Each phase has a numeric exit gate. Missing one does not end the rollout; it repeats the phase.</p>
+    <div class="principle"><b>First principle</b><p>A system that works for the people who built it has not yet been shown to work for anyone else.</p><span>So: engineering runs it first, a small pilot follows with people from outside engineering, and every expansion waits for numbers.</span></div>
+    <div class="grid g4">
+      <div class="box"><h3>0 · Dogfood</h3><p class="txt">Engineering only. Three outcomes on one service, run end to end through Paradev, the guards, the Verify panel and Ship.</p></div>
+      <div class="box"><h3>1 · Pilot</h3><p class="txt">One service, three to five outcome owners, at least two from outside engineering. About six weeks. Every low-risk change gets a human sign-off.</p></div>
+      <div class="box"><h3>2 · Expand</h3><p class="txt">Three services, then team by team. The Verify panel's clear verdict is enough for low risk once the judges are calibrated.</p></div>
+      <div class="box"><h3>3 · Scale</h3><p class="txt">The shared lane store and a live Command Center are built, and scheduled sweeps find stale outcomes.</p></div>
+    </div>
+    <p class="label">Exit gates</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Leaving</th><th>All of these must be true</th></tr></thead>
+      <tbody>
+        <tr><td>0 · Dogfood</td><td>Three outcomes Released. Every guard and scope check fired at least once in a test and held. Cost was recorded for every run, or its absence is explained. A live bake-off on at least 10 private tasks is conclusive for the implementer seat.</td></tr>
+        <tr><td>1 · Pilot</td><td>At least 8 outcomes Released, at least 3 by people outside engineering. No escaped defect at medium tier or above. Service-owner review time at most 4 hours a week. Median time from pick to first Released under 10 working days. The Verify panel agrees with the human reviewer on at least 90% of lanes, with no false pass.</td></tr>
+        <tr><td>2 · Expand</td><td>The same numbers held on three services for a quarter, and the shared lane store is running.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="label">How adoption is measured</p>
+    <div class="grid g3">
+      <div class="box"><h3>People</h3><ul class="list"><li>Active outcome owners from outside engineering.</li><li>Share who start a second outcome within 30 days.</li><li>Median days to a first Released.</li></ul></div>
+      <div class="box"><h3>Results</h3><ul class="list"><li>Share of outcomes that reach Outcome verified, not just Released.</li><li>Hours of manual work, or queue length, removed.</li></ul></div>
+      <div class="box"><h3>Load on engineering</h3><ul class="list"><li>Service-owner review hours per week.</li><li>Gate wait time, median and 90th percentile.</li><li>Office-hours questions per outcome.</li></ul></div>
+    </div>
+    <p class="tiny" style="margin-top:10px">Starting values, to be reset from pilot data. System-health numbers (collisions, false passes, cost) are under <a href="#observe">10 Observe</a>.</p>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-roles">
+    <h2>Roles</h2>
+    <p class="lede">Who does what, in one table. R does the work, A is accountable and decides, C is consulted, I is informed. Every A is a named person, with a named backup.</p>
+    <div class="principle"><b>First principle</b><p>A decision two people each think the other owns is a decision nobody makes.</p><span>So: every decision has exactly one accountable person, written down before the work starts.</span></div>
+    <div class="scroll"><table class="raci">
+      <thead><tr><th>Decision or task</th><th>Outcome owner</th><th>Service owner</th><th>Technical reviewer</th><th>Hard-gate owner</th><th>Platform owner</th><th>Stakeholders</th><th>Incident lead</th></tr></thead>
+      <tbody>
+        <tr><td>What is worth doing, and in what order</td><td>C</td><td>C</td><td></td><td></td><td></td><td>A, R</td><td></td></tr>
+        <tr><td>Pick an outcome and run it</td><td>A, R</td><td>I</td><td></td><td></td><td></td><td>I</td><td></td></tr>
+        <tr><td>Risk tier</td><td>R, proposes</td><td>A</td><td>C</td><td>C</td><td></td><td></td><td></td></tr>
+        <tr><td>Scope, golden cases, measure, rollback (Gate 1)</td><td>A, R</td><td>C</td><td>C</td><td></td><td></td><td>C</td><td></td></tr>
+        <tr><td>Architecture note and plan (Gate 1)</td><td>I</td><td>A</td><td>R</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>Access to a service or data</td><td>I</td><td>A, R</td><td></td><td></td><td>C</td><td></td><td></td></tr>
+        <tr><td>Merge a low-risk change</td><td>A, R</td><td>I</td><td>C, pilot sign-off</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>Merge a medium or high-risk change</td><td>C</td><td>A, R</td><td>C</td><td>A for high</td><td></td><td></td><td></td></tr>
+        <tr><td>Hard-gate topic</td><td>R, raises it</td><td>C</td><td></td><td>A</td><td></td><td>C</td><td></td></tr>
+        <tr><td>Rollback</td><td>R</td><td>A</td><td>C</td><td></td><td></td><td>I</td><td>A in an incident</td></tr>
+        <tr><td>Budgets and the pass bar</td><td>R, proposes</td><td>C</td><td></td><td></td><td>C</td><td>A</td><td></td></tr>
+        <tr><td>Playbook rules, agents and routing</td><td>C</td><td>C</td><td></td><td>C</td><td>A, R</td><td>I</td><td></td></tr>
+        <tr><td>Bake-off and model picks</td><td></td><td>C</td><td></td><td></td><td>A, R</td><td>I</td><td></td></tr>
+        <tr><td>Pause every lane</td><td>I</td><td>I</td><td></td><td></td><td>R</td><td>I</td><td>A</td></tr>
+        <tr><td>Train outcome owners, run office hours</td><td>I</td><td>C</td><td>R</td><td></td><td>A, R</td><td></td><td></td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="box"><h3>Capacity limits</h3><ul class="list"><li>A service owner supports at most four active outcome owners during the pilot.</li><li>Every approver has a backup. A gate that waits a working day goes to the backup.</li></ul></div>
+      <div class="box"><h3>Tie-breaks</h3><ul class="list"><li>Priority disputes go to the stakeholder council, which has a named chair.</li><li>Risk-tier disputes are the service owner's call; only a hard-gate owner can raise the tier above it.</li></ul></div>
+      <div class="box"><h3>What no agent holds</h3><p class="txt">Any A in this table. Agents draft, check and report; people decide, merge and pause.</p></div>
+    </div>
     <p class="totop"><a href="#overview">↑ Back to top</a></p>
   </section>
 
@@ -1554,6 +1732,48 @@ npm run command-center         # data for Command Center</pre></div>
         <tr><td>A failure fixed in one place returns in another</td><td>Every failure becomes a permanent case or rule</td><td><a href="#learn">Learn</a></td></tr>
       </tbody>
     </table></div>
+    <p class="totop"><a href="#overview">↑ Back to top</a></p>
+  </section>
+
+  <section class="view" id="view-glossary">
+    <h2>Glossary</h2>
+    <p class="lede">Every term the playbook uses, in one line each.</p>
+    <dl class="gloss">
+      <div><dt>Outcome</dt><dd>One change someone can see working, with a measure, a baseline and a target.</dd></div>
+      <div><dt>Outcome owner</dt><dd>The person, from any team, who owns an outcome from pick to measured result.</dd></div>
+      <div><dt>Service owner</dt><dd>The engineer accountable for a production service: grants access, confirms the risk tier, approves the architecture, merges medium and high-risk changes.</dd></div>
+      <div><dt>Technical reviewer</dt><dd>An engineer the service owner names to review architecture and sign off pilot changes.</dd></div>
+      <div><dt>Hard gate, hard-gate owner</dt><dd>A topic that needs a named person's approval (customer-facing wording, regulated rules, safety, privacy, irreversible changes), and that person.</dd></div>
+      <div><dt>Risk tier</dt><dd>Low, Medium or High, set by how reversible a change is and how much it can affect.</dd></div>
+      <div><dt>Blast radius</dt><dd>Everything a change could affect: screens, data, other services.</dd></div>
+      <div><dt>Golden case</dt><dd>An example input with its right answer and the reason, approved by a person. The set of them defines done.</dd></div>
+      <div><dt>Pass bar</dt><dd>The share of golden cases that must pass, fixed before the build.</dd></div>
+      <div><dt>Held-out set</dt><dd>Golden cases the building agents never see, used to catch work tuned to pass the visible tests.</dd></div>
+      <div><dt>Eval</dt><dd>A runnable check of the work against the golden cases.</dd></div>
+      <div><dt>Gate 1, Gate 2</dt><dd>Approval of the scope, cases and plan before the build; the review decision before merge.</dd></div>
+      <div><dt>Verdict, decision card</dt><dd>The reviewers' result (PASS, PASS_WITH_NOTES, FAIL, NEEDS_HUMAN) and the one-page record behind it.</dd></div>
+      <div><dt>Task, stack</dt><dd>One step with one output; tasks built in order on one branch and shipped as one pull request.</dd></div>
+      <div><dt>Lane</dt><dd>A group of tasks that touch the same things, built together into one pull request.</dd></div>
+      <div><dt>Collision</dt><dd>Two lanes changing the same file, or a file the other's files import. Found from the code's import graph.</dd></div>
+      <div><dt>Packet</dt><dd>The brief a lane receives from Mission Control: scope, the files it may change, guardrails and stop rules. Agents can never edit it.</dd></div>
+      <div><dt>Build pod</dt><dd>The build team: a group of agents that builds one lane.</dd></div>
+      <div><dt>Seat</dt><dd>One agent role, defined by its rules, that any suitable model can fill.</dd></div>
+      <div><dt>Envelope</dt><dd>The DONE or BLOCKED message an agent returns when it finishes.</dd></div>
+      <div><dt>Write-back</dt><dd>The record each agent leaves on the Linear issue when it finishes.</dd></div>
+      <div><dt>Sandbox</dt><dd>A throwaway running copy of the system for one pull request, with no real data.</dd></div>
+      <div><dt>Smoke test</dt><dd>A safe, read-only check that production works after a release.</dd></div>
+      <div><dt>Released, Outcome verified</dt><dd>The change is running; the measure has moved.</dd></div>
+      <div><dt>Wave</dt><dd>A batch of lanes launched together.</dd></div>
+      <div><dt>Bake-off</dt><dd>A contest that ranks models for a seat on real tasks, with hidden tests.</dd></div>
+      <div><dt>Lower bound, inconclusive</dt><dd>The pass rate the data supports with 95% confidence; a bake-off with too little data to pick a model.</dd></div>
+      <div><dt>pass@3</dt><dd>The share of tasks a model solves in at least one of three tries, measured task by task.</dd></div>
+      <div><dt>Allocator</dt><dd>The rule that picks a model for each run and returns allocate, confirm or pause.</dd></div>
+      <div><dt>Guard, scope check, stop switch</dt><dd>The checks that block merges and writes outside the packet, catch shell writes afterwards, and pause every lane.</dd></div>
+      <div><dt>Decision Graph</dt><dd>The store of what the company knows and has decided: outcomes, specs, cases, verdicts, lessons.</dd></div>
+      <div><dt>Code Index</dt><dd>A searchable index of the code as it is now.</dd></div>
+      <div><dt>Paradev</dt><dd>The workspace tool where agents run. Its command-line tool is called <span class="code">superset</span>.</dd></div>
+      <div><dt>Regulated data</dt><dd>Data with legal limits on where it may go, for example patient data that may only reach a vendor with a business associate agreement (BAA).</dd></div>
+    </dl>
     <p class="totop"><a href="#overview">↑ Back to top</a></p>
   </section>
 

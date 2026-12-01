@@ -3,3 +3,4 @@ telemetry/
 bakeoff/results/
 .DS_Store
 .claude/
+.archify/
