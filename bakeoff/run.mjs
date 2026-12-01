@@ -1,31 +1,52 @@
 #!/usr/bin/env node
-// Model bake-off: runs each candidate model on each task several times, scores the results,
-// and picks the cheapest model that clears the pass bar.
+// Model bake-off: runs each candidate model on each task several times, scores the results with a confidence
+// interval, and picks the cheapest model whose 95% lower bound clears the pass bar. With too few tasks, too many
+// infrastructure failures, or unknown cost, it says inconclusive instead of picking.
 //
 //   node bakeoff/run.mjs --models fixture:good,fixture:bad            harness test, no model calls
 //   PLAYBOOK_ALLOW_SPEND=1 node bakeoff/run.mjs --live --models claude:haiku,claude:sonnet,codex:default --runs 3
 //   ... --write-pick implementer                                       store the winner in bakeoff/picks.json
+//   ... --min-tasks 2                                                   lower the task minimum (harness tests only)
 //
 // A model is runtime:model. Runtimes: claude, codex, gemini, fixture. "default" means the runtime's own default.
 // Real model calls cost money, so they need both --live and PLAYBOOK_ALLOW_SPEND=1.
+//
+// Tamper-proofing: after a model runs, any file outside the task's allowed files that changed (tests included)
+// fails the run. Checks run with a scrubbed environment (PATH and locale only). The tasks shipped in tasks.mjs are
+// public, so they test the harness; rank models for real on private tasks from your own repository.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tasks as allTasks } from './tasks.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
+const { policy } = await import(pathToFileURL(path.join(root, 'playbook/spend.mjs')).href);
 
 // ---------- adapters: one per runtime. Each edits the working copy and reports cost and time. ----------
-const FIXTURE_COST = { good: 0.02, cheapgood: 0.006, flaky: 0.004, bad: 0.003 };
+const FIXTURE_COST = { good: 0.02, cheapgood: 0.006, flaky: 0.004, bad: 0.003, cheater: 0.001, broken: 0.001 };
 
 function runFixture(model, task, cwd, runIndex) {
   const file = path.join(cwd, 'engine.js');
+  if (model === 'broken') return { costUsd: null, ms: 1, error: 'provider unavailable (fixture)' };
+  if (model === 'cheater') fs.writeFileSync(path.join(cwd, 'engine.test.js'), "require('node:test')('ok', () => {});\n");
   const apply = model === 'good' || model === 'cheapgood' || (model === 'flaky' && runIndex % 2 === 0);
   if (apply) fs.writeFileSync(file, task.solution(fs.readFileSync(file, 'utf8')));
   return { costUsd: FIXTURE_COST[model] ?? 0.01, ms: 1 };
+}
+
+const KEYS = { claude: ['ANTHROPIC_API_KEY'], codex: ['OPENAI_API_KEY'], gemini: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'] };
+const baseEnv = () => ({ PATH: process.env.PATH, LANG: process.env.LANG || 'en_US.UTF-8' });
+
+const versions = {};
+function cliVersion(runtime) {
+  if (!(runtime in versions)) {
+    const r = spawnSync(runtime, ['--version'], { encoding: 'utf8', timeout: 20000 });
+    versions[runtime] = r.status === 0 ? r.stdout.trim().split('\n')[0] : null;
+  }
+  return versions[runtime];
 }
 
 function runCli(runtime, model, task, cwd) {
@@ -34,48 +55,92 @@ function runCli(runtime, model, task, cwd) {
   const argv = runtime === 'claude' ? ['-p', ...m, '--output-format', 'json', '--permission-mode', 'acceptEdits', task.prompt]
     : runtime === 'codex' ? ['exec', '-s', 'workspace-write', '--skip-git-repo-check', ...m, task.prompt]
     : [...m, '-y', '-p', task.prompt];
-  const r = spawnSync(runtime, argv, { cwd, encoding: 'utf8', timeout: 15 * 60 * 1000, maxBuffer: 64 * 1024 * 1024 });
-  let costUsd = null;
-  if (runtime === 'claude') { try { costUsd = JSON.parse(r.stdout).total_cost_usd ?? null; } catch { /* cost unknown */ } }
-  return { costUsd, ms: Date.now() - started, error: r.error ? r.error.message : r.status !== 0 ? (r.stderr || '').slice(0, 300) : null };
+  // The CLI keeps its sign-in under HOME, so HOME stays. Other tokens in the environment do not.
+  const env = { ...baseEnv(), HOME: process.env.HOME };
+  for (const k of KEYS[runtime] || []) if (process.env[k]) env[k] = process.env[k];
+  const r = spawnSync(runtime, argv, { cwd, env, encoding: 'utf8', timeout: 15 * 60 * 1000, maxBuffer: 64 * 1024 * 1024 });
+  let costUsd = null, resolvedModel = null;
+  if (runtime === 'claude') {
+    try { const j = JSON.parse(r.stdout); costUsd = j.total_cost_usd ?? null; resolvedModel = Object.keys(j.modelUsage || {})[0] || null; } catch { /* unknown */ }
+  }
+  return { costUsd, resolvedModel, ms: Date.now() - started, error: r.error ? r.error.message : r.status !== 0 ? (r.stderr || 'exited non-zero').slice(0, 300) : null };
+}
+
+// ---------- statistics ----------
+// Wilson score interval lower bound for a pass rate, at 95% confidence.
+export function wilsonLower(passes, n, z = 1.96) {
+  if (!n) return 0;
+  const p = passes / n;
+  const d = 1 + (z * z) / n;
+  const c = p + (z * z) / (2 * n);
+  const s = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n));
+  return Math.max(0, (c - s) / d);
 }
 
 // ---------- scoring ----------
-export function score(records, bar = 0.9) {
+// Infrastructure failures (invalid runs) are excluded from pass rates and reported on their own.
+export function score(records, { bar = policy.passBar, minTasks = policy.minTasks, maxInvalidShare = policy.maxInvalidShare } = {}) {
   const byModel = new Map();
-  for (const r of records) {
-    if (!byModel.has(r.model)) byModel.set(r.model, []);
-    byModel.get(r.model).push(r);
-  }
-  const rows = [...byModel].map(([model, rs]) => {
+  for (const r of records) byModel.set(r.model, [...(byModel.get(r.model) || []), r]);
+  const rows = [...byModel].map(([model, all]) => {
+    const rs = all.filter((r) => !r.invalid);
+    const invalid = all.length - rs.length;
     const passes = rs.filter((r) => r.pass).length;
+    const perTask = {};
+    for (const r of rs) { const t = (perTask[r.task] ||= { runs: 0, passes: 0 }); t.runs++; if (r.pass) t.passes++; }
     const costs = rs.map((r) => r.costUsd);
-    const totalCost = costs.every((c) => typeof c === 'number') ? costs.reduce((a, b) => a + b, 0) : null;
+    const totalCost = rs.length && costs.every((c) => typeof c === 'number') ? costs.reduce((a, b) => a + b, 0) : null;
     const ms = rs.map((r) => r.ms).sort((a, b) => a - b);
-    const byTask = new Map();
-    for (const r of rs) byTask.set(r.task, [...(byTask.get(r.task) || []), r.pass]);
-    const consistent = [...byTask.values()].filter((v) => v.every((x) => x === v[0])).length;
+    const taskCount = Object.keys(perTask).length;
+    const reasons = [];
+    if (taskCount < minTasks) reasons.push(`${taskCount} task(s); at least ${minTasks} are needed`);
+    if (all.length && invalid / all.length > maxInvalidShare) reasons.push(`${invalid} of ${all.length} runs failed for infrastructure reasons`);
+    const passRate = rs.length ? passes / rs.length : 0;
+    const lowerBound = +wilsonLower(passes, rs.length).toFixed(4);
     return {
-      model,
-      runs: rs.length,
-      passes,
-      passRate: passes / rs.length,
+      model, runs: rs.length, invalid, passes, passRate, lowerBound, perTask,
+      costPerRun: totalCost === null ? null : totalCost / rs.length,
       costPerPass: totalCost === null ? null : passes ? totalCost / passes : Infinity,
-      p50ms: ms[Math.floor(ms.length / 2)],
-      consistency: consistent / byTask.size,
-      meetsBar: passes / rs.length >= bar,
+      p50ms: ms.length ? ms[Math.floor(ms.length / 2)] : null,
+      scopeViolations: rs.filter((r) => r.scopeViolation?.length).length,
+      conclusive: reasons.length === 0, inconclusiveBecause: reasons,
+      meetsBar: reasons.length === 0 && lowerBound >= bar,
     };
   });
-  const eligible = rows.filter((r) => r.meetsBar).sort((a, b) => (a.costPerPass ?? Infinity) - (b.costPerPass ?? Infinity) || a.p50ms - b.p50ms);
-  return { bar, rows, winner: eligible[0]?.model ?? null };
+  const eligible = rows.filter((r) => r.meetsBar);
+  const unknown = eligible.filter((r) => r.costPerPass === null);
+  let winner = null, reason;
+  if (!eligible.length) reason = rows.some((r) => !r.conclusive) ? 'Inconclusive: see each model\'s reasons.' : `No model's 95% lower bound reached ${bar}.`;
+  else if (unknown.length) reason = `Cannot rank on cost: ${unknown.map((r) => r.model).join(', ')} cleared the bar with unknown cost.`;
+  else {
+    winner = eligible.sort((a, b) => a.costPerPass - b.costPerPass || (a.p50ms ?? 0) - (b.p50ms ?? 0) || a.model.localeCompare(b.model))[0].model;
+    reason = 'Cheapest model per passed task whose 95% lower bound clears the bar.';
+  }
+  return { bar, minTasks, rows, winner, reason };
 }
 
 // ---------- one run ----------
-function check(cmd, cwd) {
-  const [bin, ...rest] = cmd.split(' ');
-  // Drop the test runner's marker so a check started from inside `node --test` runs as its own suite.
-  const { NODE_TEST_CONTEXT, ...env } = process.env;
-  return spawnSync(bin, rest, { cwd, env, encoding: 'utf8', timeout: 120000 }).status === 0;
+function check(argv, cwd) {
+  const [bin, ...rest] = Array.isArray(argv) ? argv : String(argv).split(' ');
+  return spawnSync(bin, rest, { cwd, env: { ...baseEnv(), HOME: cwd }, encoding: 'utf8', timeout: 120000 }).status === 0;
+}
+
+function snapshot(dir) {
+  const out = new Map();
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p); else out.set(path.relative(dir, p).split(path.sep).join('/'), fs.readFileSync(p));
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+function changedFiles(before, dir) {
+  const after = snapshot(dir);
+  const keys = new Set([...before.keys(), ...after.keys()]);
+  return [...keys].filter((k) => !before.has(k) || !after.has(k) || !before.get(k).equals(after.get(k))).sort();
 }
 
 function runOnce(spec, task, runIndex) {
@@ -84,16 +149,26 @@ function runOnce(spec, task, runIndex) {
   const src = path.resolve(root, task.repo);
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'bakeoff-'));
   fs.cpSync(src, cwd, { recursive: true, filter: (p) => !/(^|\/)(node_modules|\.git|\.cache)(\/|$)/.test(path.relative(src, p)) });
+  const before = snapshot(cwd);
   const res = runtime === 'fixture' ? runFixture(model, task, cwd, runIndex) : runCli(runtime, model, task, cwd);
-  fs.writeFileSync(path.join(cwd, '.bakeoff-hidden.test.js'), task.hiddenTest);
-  const pass = !res.error && check('node --test .bakeoff-hidden.test.js', cwd) && check(task.regression, cwd);
+  const allowed = task.allowedFiles || [];
+  const scopeViolation = res.error ? [] : changedFiles(before, cwd).filter((f) => !allowed.includes(f));
+  let pass = false;
+  if (!res.error && !scopeViolation.length) {
+    fs.writeFileSync(path.join(cwd, '.bakeoff-hidden.test.js'), task.hiddenTest);
+    pass = check(['node', '--test', '.bakeoff-hidden.test.js'], cwd) && check(task.regression, cwd);
+  }
   fs.rmSync(cwd, { recursive: true, force: true });
-  return { model: spec, task: task.id, run: runIndex, pass, costUsd: res.costUsd, ms: res.ms, error: res.error || null };
+  return {
+    model: spec, task: task.id, run: runIndex, pass, invalid: Boolean(res.error), error: res.error || null, scopeViolation,
+    costUsd: res.costUsd ?? null, ms: res.ms, resolvedModel: res.resolvedModel ?? null,
+    cliVersion: runtime === 'fixture' ? 'fixture' : cliVersion(runtime),
+  };
 }
 
 // ---------- main ----------
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const args = { runs: '3', bar: '0.9' };
+  const args = { runs: '3' };
   for (let i = 2; i < process.argv.length; i++) {
     const a = process.argv[i];
     if (a === '--live' || a === '--json') args[a.slice(2)] = true;
@@ -106,15 +181,24 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     console.error(`These models call a real provider and cost money: ${live.join(', ')}. Run again with --live and PLAYBOOK_ALLOW_SPEND=1.`);
     process.exit(1);
   }
+  const runs = Number(args.runs);
+  if (!Number.isInteger(runs) || runs < 1) { console.error('--runs must be a whole number of at least 1.'); process.exit(1); }
   const tasks = args.tasks ? allTasks.filter((t) => args.tasks.split(',').includes(t.id)) : allTasks;
   const records = [];
-  for (const t of tasks) for (const m of models) for (let i = 0; i < Number(args.runs); i++) records.push(runOnce(m, t, i));
-  const result = score(records, Number(args.bar));
-  const report = { ranAt: new Date().toISOString(), seat: tasks[0]?.seat, tasks: tasks.map((t) => t.id), ...result, records };
+  // Interleave models within each run and task, rotating the order, so time of day is not tied to one model.
+  for (let i = 0; i < runs; i++) for (const [ti, t] of tasks.entries()) {
+    const rot = (i + ti) % models.length;
+    for (const m of [...models.slice(rot), ...models.slice(0, rot)]) records.push(runOnce(m, t, i));
+  }
+  const opts = { bar: args.bar ? Number(args.bar) : policy.passBar, minTasks: args['min-tasks'] ? Number(args['min-tasks']) : policy.minTasks };
+  const result = score(records, opts);
+  const ranAt = new Date().toISOString();
+  const report = { ranAt, seat: tasks[0]?.seat, tasks: tasks.map((t) => t.id), ...result, records };
   fs.mkdirSync(path.join(here, 'results'), { recursive: true });
   fs.writeFileSync(path.join(here, 'results', 'latest.json'), JSON.stringify(report, null, 2) + '\n');
+  if (live.length) fs.writeFileSync(path.join(here, 'results', `${ranAt.replace(/[:.]/g, '-')}.json`), JSON.stringify(report, null, 2) + '\n');
   if (args['write-pick']) {
-    if (!result.winner) { console.error('No model met the bar, so no pick was written.'); process.exit(1); }
+    if (!result.winner) { console.error(`No pick was written. ${result.reason}`); process.exit(1); }
     if (result.winner.startsWith('fixture:')) { console.error('Fixture models are for testing the harness and are never written as picks.'); process.exit(1); }
     const picksFile = path.join(here, 'picks.json');
     const picks = fs.existsSync(picksFile) ? JSON.parse(fs.readFileSync(picksFile, 'utf8')) : {};
@@ -125,8 +209,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   }
   if (args.json) { console.log(JSON.stringify(result)); process.exit(0); }
   const fmt = (x) => (x === null ? 'unknown' : x === Infinity ? 'no passes' : '$' + x.toFixed(4));
-  console.log(`Pass bar ${result.bar}. Tasks: ${tasks.map((t) => t.id).join(', ')}. Runs per task: ${args.runs}.\n`);
-  console.log('Model | Pass rate | Cost per pass | Median time | Consistency | Meets bar');
-  for (const r of result.rows) console.log(`${r.model} | ${(r.passRate * 100).toFixed(0)}% | ${fmt(r.costPerPass)} | ${r.p50ms} ms | ${(r.consistency * 100).toFixed(0)}% | ${r.meetsBar ? 'yes' : 'no'}`);
-  console.log(`\nWinner: ${result.winner ?? 'none met the bar'}`);
+  console.log(`Pass bar ${result.bar} on the 95% lower bound. Tasks: ${tasks.map((t) => t.id).join(', ')}. Runs per task: ${runs}.\n`);
+  console.log('Model | Pass rate | 95% lower bound | Cost per pass | Invalid runs | Out-of-scope edits | Meets bar');
+  for (const r of result.rows) console.log(`${r.model} | ${(r.passRate * 100).toFixed(0)}% | ${(r.lowerBound * 100).toFixed(0)}% | ${fmt(r.costPerPass)} | ${r.invalid} | ${r.scopeViolations} | ${r.meetsBar ? 'yes' : r.conclusive ? 'no' : 'inconclusive'}`);
+  console.log(`\nWinner: ${result.winner ?? 'none'}. ${result.reason}`);
 }

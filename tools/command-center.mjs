@@ -16,15 +16,14 @@ const load = (rel) => import(pathToFileURL(path.join(root, rel)).href);
 const { agents } = await load('playbook/roster.mjs');
 const routing = await load('playbook/routing.mjs');
 const { budgets } = await load('playbook/spend.mjs');
-const { allocate, validateEvent } = await load('tools/spend.mjs');
+const { allocate, validateEvent, readEvents: readLog, EVENTS } = await load('tools/spend.mjs');
 
-const EVENTS = path.join(root, 'telemetry/events.jsonl');
 const OUT = path.join(root, 'telemetry/command-center');
 const COLUMNS = ['at', 'outcome', 'lane', 'seat', 'runtime', 'model', 'result', 'durationMs', 'tokensIn', 'tokensOut', 'costUsd', 'commit', 'sample'];
 
+// Run events only, deduplicated; unreadable lines are skipped by the shared reader.
 export function readEvents(file = EVENTS) {
-  if (!fs.existsSync(file)) return [];
-  return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  return readLog(file).events.filter((e) => (e.kind || 'run') === 'run');
 }
 
 // Deterministic sample runs for two outcomes, so the page can be seen before any real run.

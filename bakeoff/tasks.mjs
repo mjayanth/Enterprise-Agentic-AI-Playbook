@@ -27,7 +27,8 @@ export const tasks = [
     repo: 'examples/review-engine',
     prompt: 'In engine.js, make Engine.overrideBudget(n, threshold) throw a RangeError when n is not a positive integer, or when threshold is not strictly between 0 and 1. Keep its current results for valid input. Change only engine.js. Do not add or change tests.',
     hiddenTest: T1_TEST,
-    regression: 'node --test engine.test.js',
+    regression: ['node', '--test', 'engine.test.js'],
+    allowedFiles: ['engine.js'],
     solution: (src) => src.replace(
       'function overrideBudget(n, threshold) {\n',
       "function overrideBudget(n, threshold) {\n    if (!Number.isInteger(n) || n < 1) throw new RangeError('n must be a positive integer');\n    if (!(threshold > 0 && threshold < 1)) throw new RangeError('threshold must be between 0 and 1');\n",
@@ -39,7 +40,8 @@ export const tasks = [
     repo: 'examples/review-engine',
     prompt: 'Add Engine.summarize(result) to engine.js and export it on the Engine object. Given the object Engine.evaluate returns, return "approve: no blocking rules" when decision is "approve". Otherwise return "escalate: N blocking rule(s): " followed by the ids of the results whose status is "fail" or "missing", in order, joined by ", ". Change only engine.js. Do not add or change tests.',
     hiddenTest: T2_TEST,
-    regression: 'node --test engine.test.js',
+    regression: ['node', '--test', 'engine.test.js'],
+    allowedFiles: ['engine.js'],
     solution: (src) => src
       .replace(
         '  var api = {',

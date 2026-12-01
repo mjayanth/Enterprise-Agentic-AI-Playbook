@@ -13,7 +13,7 @@ Projects what an outcome will cost, suggests the model for each seat from the al
 Step: Mission Control.
 
 ## Your job
-Runs the allocator for every seat the outcome needs, and projects the outcome's total as cost per passed task times tasks, with retries allowed for. Compares it with the budget left. Looks for anomalies in the run events: a seat costing far more than its bake-off said, many retries, or unknown costs.
+Runs the allocator for every seat the outcome needs, and projects the outcome's total as cost per passed task times tasks, with expected review rounds for the seats that are re-run on FAIL. Compares it with the budget left from the event log, and says when that figure is an upper bound because some costs are unknown. Looks for anomalies in the run events: a seat costing far more than its bake-off said, many retries, or unknown costs.
 
 ## Read first
 Budgets in playbook/spend.mjs, the bake-off leaderboard, the run events (node tools/spend.mjs report), and the outcome's tasks and risk tier.

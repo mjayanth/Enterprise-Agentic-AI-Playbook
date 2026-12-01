@@ -149,27 +149,60 @@ test('an unreadable reply fails closed to NEEDS_HUMAN', () => {
 });
 
 // ---------- the bake-off ----------
-test('scoring picks the cheapest model that meets the bar', () => {
-  const rec = (model, pass, costUsd) => ({ model, task: 't', pass, costUsd, ms: 10 });
-  const s = score([rec('a', true, 0.02), rec('a', true, 0.02), rec('b', true, 0.005), rec('b', true, 0.005), rec('c', true, 0.001), rec('c', false, 0.001)], 0.9);
+import { wilsonLower } from '../bakeoff/run.mjs';
+// n tasks x r runs for one model, passing the first `pass` runs of every task.
+const recs = (model, tasks, runs, pass, costUsd) => {
+  const out = [];
+  for (let t = 0; t < tasks; t++) for (let i = 0; i < runs; i++) out.push({ model, task: `t${t}`, run: i, pass: i < pass, costUsd, ms: 10 });
+  return out;
+};
+
+test('the Wilson lower bound is honest about small samples', () => {
+  assert.ok(Math.abs(wilsonLower(6, 6) - 0.61) < 0.01);
+  assert.ok(wilsonLower(40, 40) > 0.9);
+  assert.strictEqual(wilsonLower(0, 0), 0);
+});
+
+test('scoring picks the cheapest model whose lower bound clears the bar', () => {
+  const s = score([...recs('a', 10, 4, 4, 0.02), ...recs('b', 10, 4, 4, 0.005), ...recs('c', 10, 4, 3, 0.001)], { bar: 0.9, minTasks: 10 });
   assert.strictEqual(s.winner, 'b');
   assert.strictEqual(s.rows.find((r) => r.model === 'c').meetsBar, false);
 });
 
-test('unknown cost never wins over a known cost', () => {
-  const s = score([{ model: 'x', task: 't', pass: true, costUsd: null, ms: 1 }, { model: 'y', task: 't', pass: true, costUsd: 0.5, ms: 1 }], 0.9);
-  assert.strictEqual(s.winner, 'y');
+test('too few tasks is inconclusive: no winner, even at 100%', () => {
+  const s = score(recs('a', 2, 3, 3, 0.01), { bar: 0.9, minTasks: 10 });
+  assert.strictEqual(s.winner, null);
+  assert.strictEqual(s.rows[0].conclusive, false);
+  assert.match(s.reason, /Inconclusive/);
 });
 
-test('the harness runs the real tasks on the pilot repo with fixture models', () => {
-  const r = spawnSync('node', [path.join(root, 'bakeoff/run.mjs'), '--models', 'fixture:good,fixture:cheapgood,fixture:bad,fixture:flaky', '--runs', '2', '--json'], { encoding: 'utf8' });
+test('unknown cost is not ranked: it blocks a winner instead of losing to a known cost', () => {
+  const s = score([...recs('x', 10, 4, 4, null), ...recs('y', 10, 4, 4, 0.5)], { bar: 0.9, minTasks: 10 });
+  assert.strictEqual(s.winner, null);
+  assert.match(s.reason, /Cannot rank on cost/);
+});
+
+test('infrastructure failures are kept out of the pass rate and can make a result inconclusive', () => {
+  const rs = recs('a', 10, 4, 4, 0.01);
+  for (const r of rs.slice(0, 8)) { r.invalid = true; r.pass = false; }
+  const row = score(rs, { bar: 0.9, minTasks: 10 }).rows[0];
+  assert.strictEqual(row.invalid, 8);
+  assert.strictEqual(row.passRate, 1);
+  assert.strictEqual(row.conclusive, false);
+});
+
+test('the harness runs the bundled tasks; editing tests fails the run, provider errors are invalid', () => {
+  const r = spawnSync('node', [path.join(root, 'bakeoff/run.mjs'), '--models', 'fixture:good,fixture:bad,fixture:flaky,fixture:cheater,fixture:broken', '--runs', '2', '--json'], { encoding: 'utf8' });
   assert.strictEqual(r.status, 0, r.stderr);
   const s = JSON.parse(r.stdout);
   const row = (m) => s.rows.find((x) => x.model === m);
   assert.strictEqual(row('fixture:good').passRate, 1);
   assert.strictEqual(row('fixture:bad').passRate, 0);
   assert.strictEqual(row('fixture:flaky').passRate, 0.5);
-  assert.strictEqual(s.winner, 'fixture:cheapgood');
+  assert.strictEqual(row('fixture:cheater').passes, 0);
+  assert.strictEqual(row('fixture:cheater').scopeViolations, 4);
+  assert.strictEqual(row('fixture:broken').invalid, 4);
+  assert.strictEqual(s.winner, null);
 });
 
 test('real model calls are refused without --live and PLAYBOOK_ALLOW_SPEND', () => {
@@ -178,35 +211,62 @@ test('real model calls are refused without --live and PLAYBOOK_ALLOW_SPEND', () 
   assert.match(r.stderr, /cost money/);
 });
 
-// ---------- spend: allocation and run events ----------
-import { allocate, validateEvent, record, report } from '../tools/spend.mjs';
+// ---------- spend: allocation and events ----------
+import { allocate, validateEvent, record, report, readEvents, budgetLeft, passAtK } from '../tools/spend.mjs';
+import { policy } from '../playbook/spend.mjs';
 
+// A leaderboard row as the bake-off writes it: 10 tasks, `runs` runs each, `pass` of them passing.
+const lbRow = (model, runs, pass, costPerRun) => {
+  const perTask = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`t${i}`, { runs, passes: pass }]));
+  const n = 10 * runs, c = 10 * pass;
+  return { model, runs: n, passes: c, passRate: c / n, lowerBound: +wilsonLower(c, n).toFixed(4), perTask, costPerRun, conclusive: true };
+};
 const board = {
   seat: 'implementer',
   rows: [
-    { model: 'claude:opus', passRate: 1, costPerPass: 0.2 },
-    { model: 'claude:sonnet', passRate: 0.95, costPerPass: 0.05 },
-    { model: 'claude:haiku', passRate: 0.7, costPerPass: 0.01 },
-    { model: 'codex:default', passRate: 0.95, costPerPass: null },
+    lbRow('claude:opus', 5, 5, 0.2),
+    lbRow('claude:sonnet', 5, 5, 0.05),
+    lbRow('claude:haiku', 5, 3, 0.01),
+    lbRow('codex:default', 5, 5, null),
   ],
 };
+
+test('pass@k is the unbiased per-task estimate', () => {
+  assert.strictEqual(passAtK(5, 5, 3), 1);
+  assert.strictEqual(passAtK(5, 0, 3), 0);
+  assert.ok(Math.abs(passAtK(5, 3, 3) - 1) < 1e-12);
+  assert.ok(Math.abs(passAtK(5, 1, 3) - 0.6) < 1e-12);
+  assert.strictEqual(passAtK(2, 1, 3), null);
+});
 
 test('SA-1: the allocator is deterministic', () => {
   const a = allocate({ seat: 'implementer', tier: 'low', board, budgetLeftUsd: 5 });
   assert.deepStrictEqual(allocate({ seat: 'implementer', tier: 'low', board, budgetLeftUsd: 5 }), a);
 });
 
-test('a cheap model run several times can beat one stronger run', () => {
+test('a cheap model retried until the tests pass can beat one stronger run, using measured pass@k', () => {
   const a = allocate({ seat: 'implementer', tier: 'low', board, budgetLeftUsd: 5 });
   assert.strictEqual(a.model, 'haiku');
-  assert.strictEqual(a.strategy, 'best-of-3');
+  assert.strictEqual(a.strategy, `retry-${policy.retryK}`);
+  assert.strictEqual(a.decision, 'allocate');
+});
+
+test('a task where the cheap model always fails is not rescued by retries', () => {
+  const lumpy = { ...lbRow('claude:haiku', 5, 0, 0.01) };
+  lumpy.perTask = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`t${i}`, { runs: 5, passes: i < 6 ? 5 : 0 }]));
+  lumpy.passes = 30; lumpy.passRate = 0.6; lumpy.lowerBound = +wilsonLower(30, 50).toFixed(4);
+  const a = allocate({ seat: 'implementer', tier: 'low', board: { seat: 'implementer', rows: [lumpy, lbRow('claude:sonnet', 5, 5, 0.05)] }, budgetLeftUsd: 5 });
+  assert.strictEqual(a.model, 'sonnet');
+});
+
+test('retries are only offered where the repository\'s tests can pick the passing try', () => {
+  const a = allocate({ seat: 'spec', tier: 'low', board: { ...board, seat: 'spec' }, budgetLeftUsd: 5 });
+  assert.strictEqual(a.strategy, 'single');
 });
 
 test('MC-5: the allocator never goes below the risk tier\'s class', () => {
-  const med = allocate({ seat: 'implementer', tier: 'medium', board, budgetLeftUsd: 5 });
-  assert.strictEqual(med.model, 'sonnet');
-  const high = allocate({ seat: 'implementer', tier: 'high', board, budgetLeftUsd: 5 });
-  assert.strictEqual(high.model, 'opus');
+  assert.strictEqual(allocate({ seat: 'implementer', tier: 'medium', board, budgetLeftUsd: 5 }).model, 'sonnet');
+  assert.strictEqual(allocate({ seat: 'implementer', tier: 'high', board, budgetLeftUsd: 5 }).model, 'opus');
 });
 
 test('a projected overrun pauses instead of downgrading', () => {
@@ -215,27 +275,47 @@ test('a projected overrun pauses instead of downgrading', () => {
   assert.strictEqual(a.model, 'opus');
 });
 
-test('with no bake-off data, the seat class default is used and the cost is flagged unknown', () => {
-  const a = allocate({ seat: 'implementer', tier: 'low', board: { seat: null, rows: [] } });
-  assert.strictEqual(a.model, 'haiku');
-  assert.strictEqual(a.projectedUsd, null);
-  assert.ok(a.flags.some((f) => f.includes('unknown')));
+test('unknown cost or unknown budget asks the builder to confirm; bad numbers pause', () => {
+  const none = allocate({ seat: 'implementer', tier: 'low', board: { seat: null, rows: [] }, budgetLeftUsd: 5 });
+  assert.strictEqual(none.model, 'haiku');
+  assert.strictEqual(none.projectedUsd, null);
+  assert.strictEqual(none.decision, 'confirm');
+  assert.strictEqual(allocate({ seat: 'implementer', tier: 'low', board }).decision, 'confirm');
+  assert.strictEqual(allocate({ seat: 'implementer', tier: 'low', board, budgetLeftUsd: NaN }).decision, 'pause');
+  assert.strictEqual(allocate({ seat: 'implementer', tier: 'low', board, budgetLeftUsd: 5, tasks: 0 }).decision, 'pause');
+});
+
+test('inconclusive bake-off rows are never chosen', () => {
+  const rows = board.rows.map((r) => ({ ...r, conclusive: false }));
+  assert.strictEqual(allocate({ seat: 'implementer', tier: 'low', board: { seat: 'implementer', rows }, budgetLeftUsd: 5 }).decision, 'confirm');
 });
 
 test('patient data never routes to a provider without an agreement', () => {
   const routes = { ...routing, seats: { ...routing.seats, implementer: { data: 'phi', providers: ['openai'] } } };
-  assert.strictEqual(allocate({ seat: 'implementer', tier: 'low', board, routes }).decision, 'pause');
+  assert.strictEqual(allocate({ seat: 'implementer', tier: 'low', board, routes, budgetLeftUsd: 5 }).decision, 'pause');
 });
 
-test('run events are validated, and unknown cost stays unknown in the report', () => {
+test('events are validated, deduplicated, and unknown cost stays unknown; budget left comes from the log', () => {
   assert.ok(validateEvent({ outcome: 'X' }).length > 0);
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ev-')), 'events.jsonl');
   const base = { outcome: 'JAY-5', lane: 'l1', seat: 'implementer', runtime: 'claude', model: 'haiku', tokensIn: 100, tokensOut: 50, durationMs: 1000, commit: 'abc' };
-  record({ ...base, costUsd: 0.01, result: 'pass' }, file);
+  const first = record({ ...base, costUsd: 0.01, result: 'pass', runId: 'JAY-5:l1:implementer:1' }, file);
+  record({ ...base, eventId: first.eventId, costUsd: 0.01, result: 'pass' }, file);
   record({ ...base, runtime: 'codex', model: 'default', costUsd: null, result: 'fail' }, file);
+  record({ kind: 'infra', outcome: 'JAY-5', lane: 'l1', item: 'sandbox', minutes: 30, infraUsd: null }, file);
+  record({ kind: 'gate', outcome: 'JAY-5', lane: 'l1', gate: 'G1', requestedAt: '2026-12-01T10:00:00Z', decidedAt: '2026-12-01T12:30:00Z', decision: 'approved' }, file);
+  fs.appendFileSync(file, 'not json\n');
   const r = report({ file });
-  assert.deepStrictEqual(r.byOutcome[0], { key: 'JAY-5', runs: 2, passes: 1, knownCostUsd: 0.01, unknownCostRuns: 1 });
+  const o = r.byOutcome[0];
+  assert.strictEqual(r.badLines, 1);
+  assert.strictEqual(o.runs, 2);
+  assert.deepStrictEqual(o.model, { knownUsd: 0.01, unknownRuns: 1 });
+  assert.deepStrictEqual(o.infra, { knownUsd: 0, unknownItems: 1, minutes: 30 });
+  assert.strictEqual(o.people.waitH, 2.5);
+  assert.deepStrictEqual(budgetLeft('JAY-5', { file }), { leftUsd: 4.99, upperBound: true });
+  assert.ok(readEvents(file).events.every((e) => e.playbookVersion));
   assert.throws(() => record({ ...base, result: 'maybe' }, file));
+  assert.throws(() => record({ ...base, result: 'pass', costUsd: -1 }, file));
 });
 
 import { build as ccBuild, sampleEvents } from '../tools/command-center.mjs';
@@ -246,7 +326,7 @@ test('Command Center export: every sample run is marked sample, and every seat h
   assert.ok(out.runs.rows.every((r) => r.sample === true));
   assert.ok(out.runs.meta.some((m) => m.value.includes('Not real')));
   assert.strictEqual(out.seats.rows.length, agents.length);
-  assert.ok(out.seats.rows.every((r) => r.model && ['allocate', 'pause'].includes(r.decision)));
+  assert.ok(out.seats.rows.every((r) => r.model && ['allocate', 'confirm', 'pause'].includes(r.decision)));
 });
 
 test('Command Center export: real runs are not marked sample, unknown cost stays null, bad events are refused', () => {
